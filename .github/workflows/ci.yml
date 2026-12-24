@@ -201,3 +201,35 @@ jobs:
       - name: The web editor works end to end
         timeout-minutes: 5
         run: node web/test_editor.cjs
+
+      # The hosted site is the tested build: the editor at the root, the
+      # build proof beside it. Only main is published.
+      - name: Lay the build out as the hosted site
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cp -R web/dist "$RUNNER_TEMP/site"
+          mv "$RUNNER_TEMP/site/index.html" "$RUNNER_TEMP/site/proof.html"
+          cp "$RUNNER_TEMP/site/editor.html" "$RUNNER_TEMP/site/index.html"
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/site
+
+  # Publishes the web editor to GitHub Pages once every other job has
+  # passed. Needs Pages turned on for the repository, with "GitHub Actions"
+  # as its source (Settings > Pages).
+  deploy:
+    name: Publish the web editor
+    if: github.ref == 'refs/heads/main'
+    needs: [test, test-macos, syntax-floor, shell, compiler, web]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
