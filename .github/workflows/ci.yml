@@ -176,11 +176,20 @@ jobs:
             OPT="$opt" bash web/check_compiler.sh || true
           done
 
+      # A download that stalls would otherwise hang until the job's time
+      # limit, so each attempt gets three minutes and there are three.
       - name: Install Chromium for the test
         working-directory: web
+        timeout-minutes: 10
         run: |
-          npm install --no-save --no-audit --no-fund playwright
-          npx playwright install --with-deps chromium
+          for attempt in 1 2 3; do
+            if timeout 180 sh -c 'npm install --no-save --no-audit --no-fund playwright &&
+                                  npx playwright install --with-deps chromium'; then
+              exit 0
+            fi
+            echo "::warning::Installing Chromium stalled or failed (attempt $attempt of 3)"
+          done
+          exit 1
 
       - name: The desktop editor's disks, for comparison
         timeout-minutes: 3
