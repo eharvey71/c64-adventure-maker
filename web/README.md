@@ -13,10 +13,14 @@ Two pages, built into `web/dist/` by `build.sh`:
   with the desktop's, play it, use the map, edit, reload, save.
 - **`index.html`, the build proof** described below.
 
-**Online:** CI publishes the tested build from `main` to GitHub Pages, at
-<https://eharvey71.github.io/c64-adventure-maker/> (the editor) and
-`.../proof.html` (the build proof). The page is public, but it holds no
-game data: each person's game stays in their own browser.
+**Online:** CI publishes the tested build from `main` to Firebase Hosting
+(project `c64-adventure-maker`, configured in `firebase.json`): the editor
+at the site's root and the build proof at `proof.html`. The page is public,
+but it holds no game data: each person's game stays in their own browser.
+Files are served with `no-cache`, so a new version shows up on the next
+load. Publishing needs the repository secret
+`FIREBASE_SERVICE_ACCOUNT_C64_ADVENTURE_MAKER` (a service-account key with
+the Firebase Hosting Admin role).
 
 To try the editor locally after `bash web/build.sh`:
 

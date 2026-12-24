@@ -24,6 +24,7 @@ tools/StoryTllrC64-src/
 
 # web/ proof: build output and npm packages
 web/dist/
+web/site/
 web/build/
 web/node_modules/
 web/package-lock.json

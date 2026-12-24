@@ -207,29 +207,36 @@ jobs:
       - name: Lay the build out as the hosted site
         if: github.ref == 'refs/heads/main'
         run: |
-          cp -R web/dist "$RUNNER_TEMP/site"
-          mv "$RUNNER_TEMP/site/index.html" "$RUNNER_TEMP/site/proof.html"
-          cp "$RUNNER_TEMP/site/editor.html" "$RUNNER_TEMP/site/index.html"
+          cp -R web/dist web/site
+          mv web/site/index.html web/site/proof.html
+          cp web/site/editor.html web/site/index.html
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
-          path: ${{ runner.temp }}/site
+          name: site
+          path: web/site
+          retention-days: 7
 
-  # Publishes the web editor to GitHub Pages once every other job has
-  # passed. Needs Pages turned on for the repository, with "GitHub Actions"
-  # as its source (Settings > Pages).
+  # Publishes the web editor to Firebase Hosting (project
+  # c64-adventure-maker, see firebase.json) once every other job has passed.
+  # Needs the repository secret FIREBASE_SERVICE_ACCOUNT_C64_ADVENTURE_MAKER:
+  # the JSON key of a service account allowed to deploy Hosting.
   deploy:
     name: Publish the web editor
     if: github.ref == 'refs/heads/main'
     needs: [test, test-macos, syntax-floor, shell, compiler, web]
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/site
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_C64_ADVENTURE_MAKER }}
+          projectId: c64-adventure-maker
+          channelId: live
