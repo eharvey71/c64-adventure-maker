@@ -107,6 +107,10 @@ async function main() {
     const gfx = await downloadFrom(page, "build-graphical");
     check(sha(gfx.bytes) === want.graphical, "the graphical disk is byte-identical to the desktop's",
           `${sha(gfx.bytes).slice(0, 16)} vs ${want.graphical.slice(0, 16)}`);
+    const buildNotes = await page.$$eval("#result li", (els) => els.map((e) => e.textContent));
+    check(buildNotes.includes(`${roomCount} room(s) have no scene attached — a simple colored `
+                              + "placeholder image will be used for them."),
+          "the build says how many rooms get a placeholder picture", buildNotes.join(" | "));
     if (shots) await page.screenshot({ path: path.join(shots, "editor-built.png") });
 
     stage("playing the game");

@@ -128,6 +128,26 @@ class TestGraphicalBuild(unittest.TestCase):
         self.assertEqual(cm.exception.errors, [ed.CompileError.NO_REASON])
         self.assertIn("gave no reason", str(cm.exception))
 
+    def test_the_notes_count_rooms_that_get_a_placeholder_picture(self):
+        game = castle()
+        conv = ed.Converter(game, crop_offset=ed.STORYTLLR_CROP_OFFSET)
+        notes = ed.graphical_build_notes(game, conv)
+        n = len(game["rooms"])
+        self.assertIn(f"{n} room(s) have no scene attached — a simple colored "
+                      f"placeholder image will be used for them.", notes)
+        # the converter's warnings come before it, its notes after
+        at = notes.index(next(x for x in notes if "no scene attached" in x))
+        self.assertEqual(notes[:at], list(dict.fromkeys(conv.warnings)))
+        self.assertEqual(notes[at + 1:], list(dict.fromkeys(conv.notes)))
+
+    def test_no_placeholder_note_when_every_room_has_a_scene(self):
+        game = castle()
+        for room in game["rooms"].values():
+            room["scene_id"] = "ANY"
+        conv = ed.Converter(castle(), crop_offset=ed.STORYTLLR_CROP_OFFSET)
+        self.assertFalse(any("no scene attached" in x
+                             for x in ed.graphical_build_notes(game, conv)))
+
     def test_the_output_may_come_back_as_any_text_like_object(self):
         # the web page's compiler is JavaScript; Pyodide hands its string over
         class JsString:

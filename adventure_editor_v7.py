@@ -2031,6 +2031,23 @@ def graphical_disk(game, proj, player):
     return image.to_bytes()
 
 
+def graphical_build_notes(game, conv):
+    """What to tell the author about a graphical build, in plain sentences.
+
+    The converter's warnings, then how many rooms will get a placeholder
+    picture because they have no scene, then the converter's notes.
+    """
+    notes = list(dict.fromkeys(conv.warnings))
+    no_scene = [rid for rid, room in game.get("rooms", {}).items()
+                if not room.get("scene_id")]
+    if no_scene:
+        notes.append(
+            f"{len(no_scene)} room(s) have no scene attached — a simple "
+            f"colored placeholder image will be used for them.")
+    notes += list(dict.fromkeys(conv.notes))
+    return notes
+
+
 def build_graphical_disk(game, proj, compile_fn, stdlib_hjt, player,
                          font_png=None, conv=None):
     """The graphical target, start to finish, in the folder `proj`.
@@ -4096,14 +4113,7 @@ class AdventureEditor:
         except Exception as e:
             messagebox.showerror("Build failed", f"Could not analyse game: {e}")
             return
-        no_scene = [rid for rid, room in self.game.get("rooms", {}).items()
-                    if not room.get("scene_id")]
-        advisories = list(dict.fromkeys(conv.warnings))
-        if no_scene:
-            advisories.append(
-                f"{len(no_scene)} room(s) have no scene attached — a simple "
-                f"colored placeholder image will be used for them.")
-        advisories += list(dict.fromkeys(conv.notes))
+        advisories = graphical_build_notes(self.game, conv)
         if advisories:
             msg = "Before building, a few notes:\n\n"
             msg += "\n".join(f"• {w}" for w in advisories)

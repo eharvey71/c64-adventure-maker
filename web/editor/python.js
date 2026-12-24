@@ -224,8 +224,7 @@ try:
         (ENGINE / "storytllr64.prg").read_bytes(),
         font_png=ENGINE / "font.png", conv=conv)
     Path(disk_path).write_bytes(image)
-    out = {"ok": True,
-           "notes": list(dict.fromkeys(conv.warnings + conv.notes))}
+    out = {"ok": True, "notes": ed.graphical_build_notes(game, conv)}
 except ed.CompileError as e:
     out = {"ok": False,
            "error": "The game didn't compile:\\n" + "\\n".join(e.errors[:12])}
