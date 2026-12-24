@@ -109,6 +109,53 @@ async function main() {
           `${sha(gfx.bytes).slice(0, 16)} vs ${want.graphical.slice(0, 16)}`);
     if (shots) await page.screenshot({ path: path.join(shots, "editor-built.png") });
 
+    stage("playing the game");
+    const tabTo = (name) => page.click(`[role="tab"][aria-controls="tab-${name}"]`);
+    const turnsDone = (n) => settled(page.waitForFunction(
+      (n) => document.getElementById("player-output").dataset.turns === String(n), n, { timeout: 30000 }));
+    const say = async (command, n) => {
+      await page.fill("#player-command", command);
+      await page.press("#player-command", "Enter");
+      await turnsDone(n);
+    };
+    const firstObject = Object.keys(source.objects).find((k) =>
+      source.objects[k].start_room === source.settings.startroom
+      && /TAKEABLE/i.test(source.objects[k].properties)) || "NOTHING";
+    const commands = ["look", `take ${firstObject}`, "i", "s", "n", "fly to the moon", `x ${firstObject}`, "w"];
+    // The same commands through the desktop's engine.
+    const desktopPlay = JSON.parse(execFileSync(python, ["-c", `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(path.join(WEB, ".."))})
+import adventure_editor_v7 as ed
+game, commands = json.load(sys.stdin)
+e = ed.GameEngine(game)
+text = ed.player_opening(e)
+opening = text
+for c in commands:
+    text += ed.player_turn(e, c)
+print(json.dumps({"opening": opening, "text": text, "state": ed.player_state(e)}))`],
+      { input: JSON.stringify([source, commands]) }).toString());
+    await tabTo("player");
+    await page.click("#player-start");
+    await turnsDone(0);
+    check(await page.textContent("#player-output") === desktopPlay.opening,
+          "starting the game shows the title and the first room, as the desktop does");
+    for (let i = 0; i < commands.length; i++) await say(commands[i], i + 1);
+    check(await page.textContent("#player-output") === desktopPlay.text,
+          `after ${commands.length} commands the output matches the desktop engine's, word for word`);
+    check(await page.textContent("#player-score") === desktopPlay.state.score
+          && await page.textContent("#player-room") === desktopPlay.state.room
+          && await page.textContent("#player-inventory") === (desktopPlay.state.inventory.join("\n") || "(empty)"),
+          "the score, room and inventory match too",
+          `${await page.textContent("#player-score")} | ${await page.textContent("#player-room")} | ${await page.textContent("#player-inventory")}`);
+    check(await page.isHidden("#player-debug-panel"), "the debug log is hidden until asked for");
+    await page.click("#player-debug");
+    check(await page.isVisible("#player-debug-panel")
+          && await page.textContent("#player-debug-log") === desktopPlay.state.debug.join("\n"),
+          "Debug shows the engine's log");
+    if (shots) await page.screenshot({ path: path.join(shots, "editor-player.png") });
+    await tabTo("rooms");
+
     stage("editing");
     await items.nth(1).click();
     await page.fill("#room-name", "RENAMED HALL");
@@ -125,8 +172,17 @@ async function main() {
     check((await page.textContent('[data-capacity="rooms"]')).startsWith(`${roomCount + 1} of 20 rooms`),
           "the rooms counter follows the edits");
 
+    stage("playing the edited game");
+    await tabTo("player");
+    await page.click("#player-restart");
+    await turnsDone(0);
+    await say("s", 1);
+    check(/RENAMED HALL/.test(await page.textContent("#player-output")),
+          "Restart plays the game as it is now, with the renamed room");
+    await tabTo("rooms");
+
     stage("tabs");
-    const tab = (name) => page.click(`[role="tab"][aria-controls="tab-${name}"]`);
+    const tab = tabTo;
     await tab("objects");
     check(await page.isHidden("#tab-rooms") && await page.isVisible("#tab-objects"),
           "a tab shows its own screen and hides the others");

@@ -60,6 +60,16 @@ def scene_preview(koala_b64, crop_offset, out_path):
     ppm = ed.koala_to_ppm_bytes(base64.b64decode(koala_b64), 1, 1, crop_offset)
     Path(out_path).write_bytes(ppm[-160 * 200 * 3:])   # the pixels, after the header
 
+player = None
+
+def player_start(game_json):
+    global player
+    player = ed.GameEngine(json.loads(game_json))
+    return json.dumps({"text": ed.player_opening(player), "state": ed.player_state(player)})
+
+def player_command(cmd):
+    return json.dumps({"text": ed.player_turn(player, cmd), "state": ed.player_state(player)})
+
 def capacity_lines(game_json):
     game = json.loads(game_json)
     return json.dumps({k: {"text": ed.capacity_text(k, n, limit), "over": n > limit}
@@ -106,6 +116,21 @@ export async function scenePreview(koalaB64, cropOffset) {
   const out = "/builds/preview.rgb";
   py.globals.get("scene_preview")(koalaB64, cropOffset, out);
   return py.FS.readFile(out);
+}
+
+/**
+ * Start the desktop's game engine on `game`.
+ * Returns {text, state: {score, room, inventory, debug}}.
+ */
+export async function playerStart(game) {
+  const py = await startPython();
+  return JSON.parse(py.globals.get("player_start")(JSON.stringify(game)));
+}
+
+/** Run one command in the game started by playerStart; same shape back. */
+export async function playerCommand(command) {
+  const py = await startPython();
+  return JSON.parse(py.globals.get("player_command")(command));
 }
 
 function copyTree(from, to, dir) {

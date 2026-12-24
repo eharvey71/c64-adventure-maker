@@ -1684,6 +1684,30 @@ class GameEngine:
 # tools/script_compiler, the web page one that runs the WebAssembly build.
 # =============================================================================
 
+# -- the Player screen, shared by the desktop and web editors -------------
+
+def player_opening(engine):
+    """What the Player shows when a game starts: the title and first room."""
+    title = engine.game["settings"].get("title", "Adventure")
+    return f"{title}\n{'=' * 40}\n" + engine.room_description()
+
+
+def player_turn(engine, cmd):
+    """Run one command; return the text to add to the Player's output."""
+    message, extra = engine.execute_command(cmd)
+    return f"\n> {cmd}\n{message}\n" + "".join(f"{line}\n" for line in extra)
+
+
+def player_state(engine):
+    """The Player's side panel: score, room, inventory and the debug log."""
+    return {
+        "score": f"{engine.score} / {engine.max_score}",
+        "room": f"Room {engine.current_room}",
+        "inventory": [od["name"] for _, od in engine.inventory_objects()],
+        "debug": engine.debug_log[-20:],
+    }
+
+
 # -- the Responses screen, shared by the desktop and web editors ----------
 
 def responses_text(responses):
@@ -3552,14 +3576,9 @@ class AdventureEditor:
         if not cmd:
             return
 
-        message, actions = self.game_engine.execute_command(cmd)
-
         # Append command and response to output — never wipe it
         self.game_output.config(state=tk.NORMAL)
-        self.game_output.insert(tk.END, f"\n> {cmd}\n{message}\n")
-        if actions:
-            for action_msg in actions:
-                self.game_output.insert(tk.END, f"{action_msg}\n")
+        self.game_output.insert(tk.END, player_turn(self.game_engine, cmd))
         self.game_output.see(tk.END)
         self.game_output.config(state=tk.DISABLED)
 
@@ -3574,9 +3593,7 @@ class AdventureEditor:
         # Clear output and show opening room description
         self.game_output.config(state=tk.NORMAL)
         self.game_output.delete(1.0, tk.END)
-        title = self.game_engine.game["settings"].get("title", "Adventure")
-        self.game_output.insert(tk.END, f"{title}\n{'='*40}\n")
-        self.game_output.insert(tk.END, self.game_engine.room_description())
+        self.game_output.insert(tk.END, player_opening(self.game_engine))
         self.game_output.config(state=tk.DISABLED)
 
         self.update_state_panel()
@@ -3586,15 +3603,14 @@ class AdventureEditor:
         if not self.game_engine:
             return
 
-        self.score_var.set(f"{self.game_engine.score} / {self.game_engine.max_score}")
-        self.room_var.set(f"Room {self.game_engine.current_room}")
+        state = player_state(self.game_engine)
+        self.score_var.set(state["score"])
+        self.room_var.set(state["room"])
 
         self.inventory_text.config(state=tk.NORMAL)
         self.inventory_text.delete(1.0, tk.END)
-        inv = self.game_engine.inventory_objects()
-        if inv:
-            names = chr(10).join(od["name"] for _, od in inv)
-            self.inventory_text.insert(1.0, names)
+        if state["inventory"]:
+            self.inventory_text.insert(1.0, "\n".join(state["inventory"]))
         else:
             self.inventory_text.insert(1.0, "(empty)")
         self.inventory_text.config(state=tk.DISABLED)
@@ -3606,7 +3622,7 @@ class AdventureEditor:
         """Update debug log"""
         self.debug_text.config(state=tk.NORMAL)
         self.debug_text.delete(1.0, tk.END)
-        for line in self.game_engine.debug_log[-20:]:
+        for line in player_state(self.game_engine)["debug"]:
             self.debug_text.insert(tk.END, line + "\n")
         self.debug_text.see(tk.END)
         self.debug_text.config(state=tk.DISABLED)

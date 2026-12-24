@@ -169,7 +169,37 @@
     <h3>What the text engine does differently</h3>
     <div id="resp-report" class="resp-report" aria-live="polite"></div>
   </section>
-  <section id="tab-player" role="tabpanel" class="later" hidden><p>The Player comes in a later step.</p></section>
+  <section id="tab-player" role="tabpanel" hidden>
+    <p class="hint">Text only. This plays your game's logic — rooms, objects, conditions and responses — and
+      matches what the text build does. It never shows room artwork; to see your scenes, build the graphical disk.</p>
+    <div class="list-actions player-actions">
+      <button type="button" id="player-start" class="primary">▶ Start game</button>
+      <button type="button" id="player-restart">↻ Restart</button>
+      <button type="button" id="player-debug" aria-pressed="false">Debug</button>
+    </div>
+    <div class="player">
+      <div class="player-game">
+        <pre id="player-output" class="player-output" role="log" aria-label="Game output" tabindex="0"></pre>
+        <form id="player-form" class="player-input">
+          <label for="player-command">Command</label>
+          <input id="player-command" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button type="submit">Go</button>
+        </form>
+      </div>
+      <aside class="player-state" aria-label="Game state">
+        <h3>Score</h3>
+        <p id="player-score">—</p>
+        <h3>Inventory</h3>
+        <p id="player-inventory">—</p>
+        <h3>Current room</h3>
+        <p id="player-room">—</p>
+        <div id="player-debug-panel" hidden>
+          <h3>Debug log</h3>
+          <pre id="player-debug-log" class="player-debug-log"></pre>
+        </div>
+      </aside>
+    </div>
+  </section>
 </main>
 
 <script src="pyodide/pyodide.js"></script>

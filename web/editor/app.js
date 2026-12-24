@@ -3,6 +3,7 @@
 
 import {
   startPython, buildText, buildGraphical, capacity, responsesReport, importScene, scenePreview,
+  playerStart, playerCommand,
 } from "./python.js";
 
 const STORAGE_KEY = "c64-adventure-maker:game";
@@ -505,6 +506,74 @@ function wireScenes() {
   wireListKeys("scene-list", sceneIds, () => selectedScene, selectScene);
 }
 
+// ---------------------------------------------------------------- player --
+// The desktop's game engine, run in the page's Python.
+
+let playing = false;
+
+function showPlayerState(state) {
+  $("player-score").textContent = state.score;
+  $("player-room").textContent = state.room;
+  $("player-inventory").textContent = state.inventory.length ? state.inventory.join("\n") : "(empty)";
+  $("player-debug-log").textContent = state.debug.join("\n");
+  $("player-debug-log").scrollTop = $("player-debug-log").scrollHeight;
+}
+
+/** A different game was opened: the one being played is no longer it. */
+function resetPlayer() {
+  playing = false;
+  $("player-output").textContent = "";
+  $("player-output").dataset.turns = "";
+  for (const id of ["player-score", "player-inventory", "player-room"]) $(id).textContent = "—";
+  $("player-debug-log").textContent = "";
+}
+
+async function startGame() {
+  const out = $("player-output");
+  out.textContent = "Starting…";
+  out.dataset.turns = "";
+  try {
+    const { text, state } = await playerStart(game);
+    out.textContent = text;
+    showPlayerState(state);
+    playing = true;
+    out.dataset.turns = "0";
+    $("player-command").focus();
+  } catch (err) {
+    playing = false;
+    out.textContent = `The game couldn't start: ${err.message || err}`;
+  }
+}
+
+async function sendCommand() {
+  if (!playing) { await startGame(); return; }
+  const input = $("player-command");
+  const command = input.value.trim();
+  if (!command) return;
+  input.value = "";
+  const out = $("player-output");
+  try {
+    const { text, state } = await playerCommand(command);
+    out.textContent += text;
+    showPlayerState(state);
+  } catch (err) {
+    out.textContent += `\n> ${command}\nThat command stopped the game engine: ${err.message || err}\n`;
+  }
+  out.scrollTop = out.scrollHeight;
+  out.dataset.turns = String(Number(out.dataset.turns || 0) + 1);
+}
+
+function wirePlayer() {
+  $("player-start").addEventListener("click", startGame);
+  $("player-restart").addEventListener("click", startGame);
+  $("player-form").addEventListener("submit", (e) => { e.preventDefault(); sendCommand(); });
+  $("player-debug").addEventListener("click", (e) => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", String(on));
+    $("player-debug-panel").hidden = !on;
+  });
+}
+
 // ----------------------------------------------------- vocabulary/messages --
 // Plain text, one entry per line, read exactly as the desktop reads it.
 
@@ -619,6 +688,7 @@ function loadGame(data, source) {
   selectedRoom = roomIds()[0] ?? null;
   selectedObject = objectIds()[0] ?? null;
   selectedScene = sceneIds()[0] ?? null;
+  resetPlayer();
   renderAll();
   saveLocally();
   showResult("info", `Opened ${source}.`);
@@ -711,6 +781,7 @@ function start() {
   wireRooms();
   wireObjects();
   wireScenes();
+  wirePlayer();
   wireTextPanels();
   wireTabs();
   wireFiles();

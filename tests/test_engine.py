@@ -267,5 +267,41 @@ class TestParityWithTheTextRuntime(unittest.TestCase):
         self.assertEqual(e.expand_input("X AT THE SWORD"), "EXAMINE SWORD")
 
 
+class TestPlayerScreen(unittest.TestCase):
+    """The text both editors show in the Player."""
+
+    GAME = {
+        "settings": {"title": "TINY", "startroom": 1, "maxscore": 50},
+        "rooms": {"1": {"name": "HALL", "description": "A HALL.", "exits": [0, 2, 0, 0]},
+                  "2": {"name": "YARD", "description": "A YARD.", "exits": [1, 0, 0, 0]}},
+        "objects": {"LAMP": {"name": "BRASS LAMP", "start_room": 1,
+                             "description": "", "properties": "TAKEABLE"}},
+        "vocabulary": {}, "messages": {}, "responses": [], "scenes": {},
+    }
+
+    def test_the_opening_is_the_title_then_the_first_room(self):
+        text = ed.player_opening(ed.GameEngine(self.GAME))
+        self.assertTrue(text.startswith("TINY\n" + "=" * 40 + "\n"))
+        self.assertIn("HALL", text)
+        self.assertIn("You see: BRASS LAMP", text)
+
+    def test_a_turn_echoes_the_command_then_the_reply(self):
+        e = ed.GameEngine(self.GAME)
+        text = ed.player_turn(e, "take lamp")
+        self.assertTrue(text.startswith("\n> take lamp\n"))
+        self.assertTrue(text.endswith("\n"))
+
+    def test_the_state_follows_the_game(self):
+        e = ed.GameEngine(self.GAME)
+        self.assertEqual(ed.player_state(e)["inventory"], [])
+        ed.player_turn(e, "TAKE LAMP")
+        ed.player_turn(e, "S")
+        state = ed.player_state(e)
+        self.assertEqual(state["inventory"], ["BRASS LAMP"])
+        self.assertEqual(state["room"], "Room 2")
+        self.assertEqual(state["score"], "0 / 50")
+        self.assertTrue(state["debug"])
+
+
 if __name__ == "__main__":
     unittest.main()
