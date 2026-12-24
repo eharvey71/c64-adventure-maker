@@ -1684,6 +1684,99 @@ class GameEngine:
 # tools/script_compiler, the web page one that runs the WebAssembly build.
 # =============================================================================
 
+# -- the Map screen, shared by the desktop and web editors ----------------
+
+MAP_BOX_W = 130
+MAP_BOX_H = 50
+
+
+def map_layout(game):
+    """Where each room's box goes: {room_id: (x, y)}, top-left corners.
+
+    Direction-aware and breadth-first from the start room: each room is
+    placed in the compass direction of the exit that leads to it, so N/S
+    runs vertically and E/W horizontally. A taken cell nudges the room
+    right; rooms that can't be reached line up in a column on the right.
+    """
+    rooms = game["rooms"]
+    if not rooms:
+        return {}
+
+    gap_x = MAP_BOX_W + 90
+    gap_y = MAP_BOX_H + 80
+    # col_delta, row_delta for N S E W
+    dir_delta = {0: (0, -1), 1: (0, 1), 2: (1, 0), 3: (-1, 0)}
+
+    start_id = str(game["settings"].get("startroom", 1))
+    if start_id not in rooms:
+        start_id = sorted(rooms.keys(), key=lambda k: int(k) if k.isdigit() else 999)[0]
+
+    grid  = {}              # (col, row) -> room_id
+    pos   = {}              # room_id -> (col, row)
+    queue = [start_id]
+    pos[start_id]  = (0, 0)
+    grid[(0, 0)]   = start_id
+    visited = {start_id}
+
+    while queue:
+        rid = queue.pop(0)
+        col, row = pos[rid]
+        for idx, dest in enumerate(rooms[rid]["exits"]):
+            dest_str = str(dest)
+            if int(dest) <= 0 or dest_str not in rooms or dest_str in visited:
+                continue
+            dc, dr = dir_delta[idx]
+            nc, nr = col + dc, row + dr
+            # Nudge right until the cell is free
+            while (nc, nr) in grid:
+                nc += 1
+            grid[(nc, nr)] = dest_str
+            pos[dest_str]  = (nc, nr)
+            visited.add(dest_str)
+            queue.append(dest_str)
+
+    # Orphan rooms not reachable from start
+    max_col = max((c for c, r in grid), default=0)
+    orphan_row = 0
+    for rid in rooms:
+        if rid not in pos:
+            max_col += 1
+            grid[(max_col, orphan_row)] = rid
+            pos[rid] = (max_col, orphan_row)
+            orphan_row += 1
+
+    min_col = min(c for c, r in grid)
+    min_row = min(r for c, r in grid)
+    origin_x, origin_y = 80, 80
+
+    return {rid: (origin_x + (col - min_col) * gap_x,
+                  origin_y + (row - min_row) * gap_y)
+            for rid, (col, row) in pos.items()}
+
+
+def map_links(game):
+    """The lines to draw between rooms: (from, direction, to, two_way).
+
+    direction is 0-3 for N S E W. A two-way link (the other room's opposite
+    exit leads straight back) is listed once and drawn without an arrow;
+    a one-way link is drawn as an arrow.
+    """
+    rooms = game["rooms"]
+    links, drawn_pairs = [], set()
+    for rid, room in rooms.items():
+        for idx, dest in enumerate(room["exits"]):
+            dest_str = str(dest)
+            if int(dest) <= 0 or dest_str not in rooms:
+                continue
+            pair = tuple(sorted([rid, dest_str]))
+            is_two_way = str(rooms[dest_str]["exits"][[1, 0, 3, 2][idx]]) == rid
+            if is_two_way and pair in drawn_pairs:
+                continue
+            drawn_pairs.add(pair)
+            links.append((rid, idx, dest_str, is_two_way))
+    return links
+
+
 # -- the Player screen, shared by the desktop and web editors -------------
 
 def player_opening(engine):
@@ -2423,8 +2516,8 @@ class AdventureEditor:
     # Map rendering
     # ------------------------------------------------------------------
 
-    BOX_W  = 130
-    BOX_H  = 50
+    BOX_W  = MAP_BOX_W
+    BOX_H  = MAP_BOX_H
     BOX_PAD = 20   # padding inside box
 
     def map_auto_layout(self):
@@ -2432,63 +2525,9 @@ class AdventureEditor:
         Direction-aware BFS layout: places each room in the compass
         direction of its exit so N/S runs vertically, E/W horizontally.
         """
-        rooms = self.game["rooms"]
-        if not rooms:
+        if not self.game["rooms"]:
             return
-
-        gap_x = self.BOX_W + 90
-        gap_y = self.BOX_H + 80
-        # col_delta, row_delta for N S E W
-        dir_delta = {0: (0, -1), 1: (0, 1), 2: (1, 0), 3: (-1, 0)}
-
-        start_id = str(self.game["settings"].get("startroom", 1))
-        if start_id not in rooms:
-            start_id = sorted(rooms.keys(), key=lambda k: int(k) if k.isdigit() else 999)[0]
-
-        grid  = {}              # (col, row) -> room_id
-        pos   = {}              # room_id -> (col, row)
-        queue = [start_id]
-        pos[start_id]  = (0, 0)
-        grid[(0, 0)]   = start_id
-        visited = {start_id}
-
-        while queue:
-            rid = queue.pop(0)
-            col, row = pos[rid]
-            for idx, dest in enumerate(rooms[rid]["exits"]):
-                dest_str = str(dest)
-                if int(dest) <= 0 or dest_str not in rooms or dest_str in visited:
-                    continue
-                dc, dr = dir_delta[idx]
-                nc, nr = col + dc, row + dr
-                # Nudge right until the cell is free
-                while (nc, nr) in grid:
-                    nc += 1
-                grid[(nc, nr)] = dest_str
-                pos[dest_str]  = (nc, nr)
-                visited.add(dest_str)
-                queue.append(dest_str)
-
-        # Orphan rooms not reachable from start
-        max_col = max((c for c, r in grid), default=0)
-        orphan_row = 0
-        for rid in rooms:
-            if rid not in pos:
-                max_col += 1
-                grid[(max_col, orphan_row)] = rid
-                pos[rid] = (max_col, orphan_row)
-                orphan_row += 1
-
-        min_col = min(c for c, r in grid)
-        min_row = min(r for c, r in grid)
-        origin_x, origin_y = 80, 80
-
-        self.map_positions = {}
-        for rid, (col, row) in pos.items():
-            self.map_positions[rid] = (
-                origin_x + (col - min_col) * gap_x,
-                origin_y + (row - min_row) * gap_y,
-            )
+        self.map_positions = map_layout(self.game)
         self.refresh_map()
 
     def refresh_map(self):
@@ -2517,36 +2556,22 @@ class AdventureEditor:
             "EAST":  (self.BOX_W,        self.BOX_H // 2),
             "WEST":  (0,                 self.BOX_H // 2),
         }
-        drawn_pairs = set()
-
-        for rid, room in rooms.items():
+        for rid, idx, dest_str, is_two_way in map_links(self.game):
             x1, y1 = self.map_positions.get(rid, (0, 0))
-            for idx, dest in enumerate(room["exits"]):
-                dest_str = str(dest)
-                if int(dest) <= 0 or dest_str not in rooms:
-                    continue
+            dx, dy = dir_offset[dir_names[idx]]
+            sx, sy = x1 + dx, y1 + dy
 
-                pair = tuple(sorted([rid, dest_str]))
-                is_two_way = str(rooms[dest_str]["exits"][ [1,0,3,2][idx] ]) == rid
+            x2, y2 = self.map_positions.get(dest_str, (0, 0))
+            # Arrive at the opposite edge of the destination box
+            opp_dir = dir_names[[1, 0, 3, 2][idx]]
+            ex, ey  = dir_offset[opp_dir]
+            tx, ty  = x2 + ex, y2 + ey
 
-                dx, dy = dir_offset[dir_names[idx]]
-                sx, sy = x1 + dx, y1 + dy
-
-                x2, y2 = self.map_positions.get(dest_str, (0, 0))
-                # Arrive at the opposite edge of the destination box
-                opp_dir = dir_names[[1, 0, 3, 2][idx]]
-                ex, ey  = dir_offset[opp_dir]
-                tx, ty  = x2 + ex, y2 + ey
-
-                if is_two_way and pair in drawn_pairs:
-                    continue
-                drawn_pairs.add(pair)
-
-                color = self.colors["teal"] if is_two_way else self.colors["orange"]
-                c.create_line(sx, sy, tx, ty,
-                              fill=color, width=2,
-                              arrow=tk.LAST if not is_two_way else tk.NONE,
-                              smooth=True, tags="arrow")
+            color = self.colors["teal"] if is_two_way else self.colors["orange"]
+            c.create_line(sx, sy, tx, ty,
+                          fill=color, width=2,
+                          arrow=tk.LAST if not is_two_way else tk.NONE,
+                          smooth=True, tags="arrow")
 
         # Draw room boxes
         for rid, room in rooms.items():

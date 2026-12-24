@@ -154,6 +154,58 @@ print(json.dumps({"opening": opening, "text": text, "state": ed.player_state(e)}
           && await page.textContent("#player-debug-log") === desktopPlay.state.debug.join("\n"),
           "Debug shows the engine's log");
     if (shots) await page.screenshot({ path: path.join(shots, "editor-player.png") });
+    stage("the map");
+    const desktopMap = JSON.parse(execFileSync(python, ["-c", `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(path.join(WEB, ".."))})
+import adventure_editor_v7 as ed
+game = json.load(sys.stdin)
+print(json.dumps({"positions": ed.map_layout(game), "links": ed.map_links(game)}))`],
+      { input: JSON.stringify(source) }).toString());
+    const boxes = () => page.$$eval("#map-rooms g", (els) => Object.fromEntries(els.map((e) => {
+      const [x, y] = e.getAttribute("transform").match(/-?\d+/g).map(Number);
+      return [e.dataset.id, [x, y]];
+    })));
+    const sameAsDesktop = async () => JSON.stringify(Object.entries(await boxes()).sort())
+      === JSON.stringify(Object.entries(desktopMap.positions).sort());
+    await tabTo("map");
+    await settled(page.waitForSelector('#map[data-state="ready"]', { timeout: 10000 }));
+    check(Object.keys(await boxes()).length === roomCount, `the map shows all ${roomCount} rooms`);
+    check(await sameAsDesktop(), "each room is where the desktop's layout puts it");
+    const lines = await page.$$eval("#map-links line", (els) => els.map((e) =>
+      [e.dataset.from, e.dataset.to, e.classList.contains("two-way")]));
+    check(JSON.stringify(lines) === JSON.stringify(desktopMap.links.map(([a, , b, two]) => [a, b, two])),
+          `the ${desktopMap.links.length} links between rooms match the desktop's, two-way and one-way`);
+    if (shots) await page.screenshot({ path: path.join(shots, "editor-map.png") });
+
+    const mapRoom = (id) => page.locator(`#map-rooms g[data-id="${id}"]`);
+    const startId = String(source.settings.startroom);
+    const before = (await boxes())[startId];
+    const lineBefore = await page.$eval(`#map-links line[data-from="${startId}"], #map-links line[data-to="${startId}"]`,
+      (e) => e.outerHTML);
+    const bb = await mapRoom(startId).boundingBox();
+    await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bb.x + bb.width / 2 + 60, bb.y + bb.height / 2 + 40, { steps: 6 });
+    await page.mouse.up();
+    const after = (await boxes())[startId];
+    check(after[0] === before[0] + 60 && after[1] === before[1] + 40 && await page.isVisible("#tab-map"),
+          "dragging a room moves it, and stays on the map", `${before} -> ${after}`);
+    check(await page.$eval(`#map-links line[data-from="${startId}"], #map-links line[data-to="${startId}"]`,
+            (e) => e.outerHTML) !== lineBefore, "its links follow it");
+    await mapRoom(startId).focus();
+    await page.keyboard.press("ArrowRight");
+    check((await boxes())[startId][0] === after[0] + 10, "arrow keys move a room too");
+    await page.click("#map-auto");
+    check(await sameAsDesktop(), "Auto layout puts every room back");
+    const other = Object.keys(source.rooms).find((k) => k !== startId);
+    await mapRoom(other).click();
+    check(await page.isVisible("#tab-rooms") && await page.textContent("#room-id") === other
+          && await page.getAttribute('[role="tab"][aria-controls="tab-rooms"]', "aria-selected") === "true",
+          "clicking a room opens it on the Rooms screen");
+    await tabTo("map");
+    check(await mapRoom(other).evaluate((e) => e.classList.contains("selected")),
+          "and that room is marked on the map");
     await tabTo("rooms");
 
     stage("editing");
@@ -179,6 +231,10 @@ print(json.dumps({"opening": opening, "text": text, "state": ed.player_state(e)}
     await say("s", 1);
     check(/RENAMED HALL/.test(await page.textContent("#player-output")),
           "Restart plays the game as it is now, with the renamed room");
+    await tabTo("map");
+    check(Object.keys(await boxes()).length === roomCount + 1
+          && (await mapRoom(newId).textContent()).includes("NEW ROOM"),
+          "the map shows the room added since, with its name");
     await tabTo("rooms");
 
     stage("tabs");

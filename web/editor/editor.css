@@ -15,6 +15,7 @@
   --ok: #7ec8a0;
   --error: #f0883e;
   --hover: #3a3a40;
+  --one-way: #e8a050;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
 }
@@ -161,6 +162,35 @@ main { flex: 1; padding: 1rem; }
 .note { margin: -.4rem 0 .8rem; color: var(--error); font-size: .9rem; }
 
 .text-panel { max-width: 60rem; }
+
+/* -- map -- */
+.map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .6rem; }
+.map-bar h2 { margin: 0; }
+.map-legend { display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--accent); }
+.map-legend .key { display: inline-block; width: 1.6rem; height: 2px; }
+.map-legend .two-way { background: var(--teal); }
+.map-legend .one-way { background: var(--one-way); margin-left: .6rem; }
+.map-scroll {
+  overflow: auto;
+  height: 70vh;
+  min-height: 20rem;
+  background: #111113;
+  border: 1px solid #333338;
+  border-radius: 4px;
+}
+.map { display: block; }
+.map line { stroke-width: 2; }
+.map line.two-way { stroke: var(--teal); }
+.map line.one-way { stroke: var(--one-way); }
+#map-arrow path { fill: var(--one-way); }
+.map .room { cursor: grab; touch-action: none; outline: none; }
+.map .room.dragging { cursor: grabbing; }
+.map .room rect { fill: var(--bg-mid); stroke: #4a4a52; stroke-width: 1; }
+.map .room.selected rect { stroke: var(--teal); stroke-width: 3; }
+.map .room:focus-visible rect { stroke: var(--tab-active); stroke-width: 3; }
+.map .room .rid { fill: var(--accent); font-size: 11px; font-weight: 700; }
+.map .room .name { fill: var(--fg); font-size: 13px; text-anchor: middle; }
+.map text { user-select: none; pointer-events: none; }
 
 /* -- player -- */
 .player-actions { margin: .6rem 0; }

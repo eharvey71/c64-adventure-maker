@@ -76,7 +76,28 @@
     </div>
   </section>
 
-  <section id="tab-map" role="tabpanel" class="later" hidden><p>The map comes in a later step.</p></section>
+  <section id="tab-map" role="tabpanel" hidden>
+    <div class="map-bar">
+      <h2>Room map</h2>
+      <button type="button" id="map-auto">Auto layout</button>
+      <span class="hint">Drag a room to move it. Click it to edit it.</span>
+      <span class="map-legend"><span class="key two-way"></span> two-way
+        <span class="key one-way"></span> one-way</span>
+    </div>
+    <p id="map-note" class="hint" hidden></p>
+    <div id="map-scroll" class="map-scroll">
+      <svg id="map" class="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Room map">
+        <defs>
+          <marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+                  orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z"></path>
+          </marker>
+        </defs>
+        <g id="map-links"></g>
+        <g id="map-rooms"></g>
+      </svg>
+    </div>
+  </section>
   <section id="tab-scenes" role="tabpanel" class="split" hidden>
     <div class="list-pane">
       <h2>Scenes</h2>

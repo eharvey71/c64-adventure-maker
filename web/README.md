@@ -2,14 +2,15 @@
 
 Two pages, built into `web/dist/` by `build.sh`:
 
-- **`editor.html`, the web editor (in progress).** It opens and saves the
-  same `.json` files as the desktop editor and builds both disks with the
-  same Python, so the disks are byte-identical. Work is kept in the browser
-  as you go; Save downloads the `.json`. Done so far: the game settings, the
-  Rooms, Scenes, Objects, Vocabulary, Messages, Responses and Player screens (with the desktop's
-  text-engine limit counters), and both disk builds. The other screens follow one at a
-  time. `test_editor.cjs` drives it in Chromium: open a game, build both
-  disks and compare them with the desktop's, edit, reload, save.
+- **`editor.html`, the web editor.** It opens and saves the same `.json`
+  files as the desktop editor and builds both disks with the same Python,
+  so the disks are byte-identical. Work is kept in the browser as you go;
+  Save downloads the `.json`. It has every screen the desktop has: the game
+  settings, Map, Rooms, Scenes, Objects, Vocabulary, Messages, Responses
+  and Player, with the desktop's text-engine limit counters. Each screen's
+  logic is the desktop's own code, run in the page. `test_editor.cjs`
+  drives it in Chromium: open a game, build both disks and compare them
+  with the desktop's, play it, use the map, edit, reload, save.
 - **`index.html`, the build proof** described below.
 
 To try the editor locally after `bash web/build.sh`:

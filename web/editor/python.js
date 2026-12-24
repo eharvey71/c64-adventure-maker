@@ -60,6 +60,14 @@ def scene_preview(koala_b64, crop_offset, out_path):
     ppm = ed.koala_to_ppm_bytes(base64.b64decode(koala_b64), 1, 1, crop_offset)
     Path(out_path).write_bytes(ppm[-160 * 200 * 3:])   # the pixels, after the header
 
+def map_data(game_json, with_layout):
+    game = json.loads(game_json)
+    return json.dumps({
+        "box": [ed.MAP_BOX_W, ed.MAP_BOX_H],
+        "links": ed.map_links(game),
+        "positions": ed.map_layout(game) if with_layout else None,
+    })
+
 player = None
 
 def player_start(game_json):
@@ -131,6 +139,15 @@ export async function playerStart(game) {
 export async function playerCommand(command) {
   const py = await startPython();
   return JSON.parse(py.globals.get("player_command")(command));
+}
+
+/**
+ * The desktop's map: {box: [w, h], links: [[from, direction, to, twoWay]],
+ * positions: {room: [x, y]} when `withLayout`}. Null until Python has loaded.
+ */
+export function mapData(game, withLayout) {
+  if (!loaded) return null;
+  return JSON.parse(loaded.globals.get("map_data")(JSON.stringify(game), withLayout));
 }
 
 function copyTree(from, to, dir) {
