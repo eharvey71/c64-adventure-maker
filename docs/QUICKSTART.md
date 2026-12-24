@@ -2,7 +2,13 @@
 
 ## Run the editor
 
-First time on this machine? Build the game compiler once:
+**In your browser:** open <https://c64-adventure-maker.web.app>. There is
+nothing to install; skip to "Build a tiny game". The steps below are the
+same in both versions, and "In the web version" notes mark the few places
+where a button has a different name.
+
+**As the desktop app:** first time on this machine? Build the game
+compiler once:
 
 ```bash
 sh tools/setup_compiler.sh
@@ -16,8 +22,8 @@ python3 adventure_editor_v7.py
 
 ## Build a tiny game
 
-1. **File → New Game**. Set a title ("MY FIRST ADVENTURE") and author in
-   the top bar.
+1. **File → New Game** (in the web version: the **New** button). Set a
+   title ("MY FIRST ADVENTURE") and author in the top bar.
 
 2. **Rooms tab.** Room 1 exists already — name it `STARTING ROOM`,
    description `YOU ARE IN A MYSTERIOUS ROOM.`, and set its **South**
@@ -43,7 +49,7 @@ python3 adventure_editor_v7.py
    [Retropixels](https://www.micheldebree.nl/retropixels/), or
    [Dithertron](https://8bitworkshop.com/dithertron/) and save/export as
    Koala (`.koa`/`.kla`).
-2. **Scenes tab → Import Scene**, pick the file, give it a name.
+2. **Scenes tab → + Import Koala…**, pick the file, give it a name.
 3. Drag the **Visible band** slider until the bright strip covers the part
    of the picture you want. The C64's split screen shows only **96 of the
    image's 200 rows**; the dimmed rows will not appear on the disk. The
@@ -57,7 +63,12 @@ placeholder — you can ship a game before the artwork is done.
 
 ## Build the C64 disk
 
-**File → Export & Build C64 Disk...**
+**In the web version:** click **Build graphical disk** (or **Build text
+disk**) at the top. The `.d64` downloads; open it in VICE or copy it to
+real hardware. Click **Save** as well to keep your game as a `.json`
+file — until then it lives only in that browser.
+
+**In the desktop app:** **File → Export & Build C64 Disk (graphical)...**
 
 - First time only: it asks where to keep builds, and to locate
   `script_compiler` if it isn't in the kit's `tools/` folder.
@@ -69,6 +80,13 @@ it to real hardware.
 
 ## If something goes wrong
 
+- **Web version: my game is gone / isn't on my other device** — work is
+  kept in one browser on one device. Use **Save** to download it and
+  **Open…** to load it elsewhere. Clearing the browser's site data
+  removes the copy it was keeping.
+- **Web version: the first build is slow to start** — the page is still
+  loading Python ("Loading Python…" at the top right). The build starts
+  by itself as soon as that finishes; later builds are quick.
 - **"I couldn't find the StoryTllr compiler"** — run
   `sh tools/setup_compiler.sh` once.
 - **"VICE not found"** — install VICE; on macOS `brew install vice`.

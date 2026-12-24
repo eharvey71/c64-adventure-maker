@@ -4,6 +4,10 @@ The Player tab runs your game inside the editor, using an engine that
 faithfully mirrors the C64 behavior. Design, test, and iterate without
 any export/compile cycle; build the disk when it plays right.
 
+Everything here applies to both the desktop app and the
+[web version](https://c64-adventure-maker.web.app): the web Player runs
+the very same engine, so a game plays identically in both.
+
 ## Rooms, objects, movement
 
 - Every room has an ID (1–20), name, description, and four exits

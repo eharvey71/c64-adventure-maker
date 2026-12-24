@@ -1,8 +1,10 @@
 # Manual Builds — for when you don't want the one-click path
 
 The editor's **Export & Build C64 Disk** does everything below
-automatically. This page is for building by hand, scripting your own
-pipeline, or using the original text-only runtime.
+automatically, and so do the **Build** buttons in the
+[web version](https://c64-adventure-maker.web.app). This page is for
+building by hand, scripting your own pipeline, or using the original
+text-only runtime.
 
 ## A. Manual StoryTllr build (graphical game)
 

@@ -3,11 +3,19 @@
 [![CI](https://github.com/eharvey71/c64-adventure-maker/actions/workflows/ci.yml/badge.svg)](https://github.com/eharvey71/c64-adventure-maker/actions/workflows/ci.yml)
 
 Make **graphical text adventures for the Commodore 64**. Design your game in
-a friendly cross-platform editor, test it instantly, then build a
-ready-to-play `.d64` disk image with one menu click — playable in the VICE
-emulator or on real hardware.
+a friendly editor, test it instantly, then build a ready-to-play `.d64`
+disk image with one click — playable in the VICE emulator or on real
+hardware.
 
-![workflow] Design in the editor → **File → Export & Build C64 Disk** → play.
+There are two ways to use it, and they open and save the same game files:
+
+- **In your browser, nothing to install:**
+  **<https://c64-adventure-maker.web.app>** — works on a computer, tablet
+  or phone.
+- **As a desktop app** (Python + Tkinter), which can also launch your disk
+  in VICE.
+
+![workflow] Design in the editor → build the C64 disk → play.
 
 ## Features
 
@@ -30,7 +38,27 @@ The C64 side is powered by the excellent
 [StoryTllrC64](https://github.com/MGProduction/StoryTllrC64) engine by
 Marco Giorgini (MIT license) — see `engine/ATTRIBUTION.md`.
 
-## What you need
+## The web version
+
+Open **<https://c64-adventure-maker.web.app>** and start editing. It has
+every screen the desktop app has — Map, Rooms, Scenes, Objects,
+Vocabulary, Messages, Responses and Player — and two build buttons:
+
+- **Build text disk** and **Build graphical disk** each download a
+  finished `.d64`. The disks are byte-for-byte the same as the desktop
+  app's, because the page runs the desktop's own Python code (and
+  StoryTllr's compiler) inside your browser. Nothing is sent to a server.
+- **Your work stays in your browser.** It is kept as you type, in that
+  browser on that device only. **Save** downloads the game as a `.json`
+  file; **Open…** loads one. To move a game between devices, or between
+  the web and desktop versions, Save on one and Open on the other.
+- What it doesn't do: launch VICE for you (open the downloaded `.d64` in
+  VICE yourself), or the desktop's manual exports (`.adv`, StoryTllr
+  project).
+
+How it's built, tested and published: [web/README.md](web/README.md).
+
+## What you need (desktop app)
 
 1. **Python 3.8+** with Tkinter (`python3 -m tkinter` should open a window)
 2. **[VICE](https://vice-emu.sourceforge.io/)** (optional) — its
@@ -44,7 +72,7 @@ Marco Giorgini (MIT license) — see `engine/ATTRIBUTION.md`.
 3. **A C compiler** (macOS: `xcode-select --install`) — used once by
    the setup script below to build the StoryTllr `script_compiler`.
 
-## Quick start
+## Quick start (desktop app)
 
 One-time setup — builds the game compiler (downloads the StoryTllrC64
 source, applies the required patches, compiles):
@@ -62,7 +90,8 @@ python3 adventure_editor_v7.py
 Open `example_castle.json` (File → Open) to explore a complete sample
 game, or start fresh. When you're ready:
 
-**File → Export & Build C64 Disk...**
+**File → Export & Build C64 Disk (graphical)...** — or **(text only)...**
+for the original BASIC text player.
 
 The first time, you'll be asked where to keep your builds (and to locate
 `script_compiler` if it isn't in `tools/`). After that it's fully
@@ -80,16 +109,19 @@ original BASIC runtime).
 ## Repository layout
 
 ```
-adventure_editor_v7.py    the editor
+adventure_editor_v7.py    the editor (desktop app; its logic also runs
+                          the web version)
+c64build.py               BASIC tokeniser and .d64 writer, in Python
 example_castle.json       sample game
+web/                      the web version: pages, build and browser tests
+firebase.json             where the web version is hosted
 engine/                   bundled StoryTllrC64 runtime files
                           (player program, standard library, font)
 tools/                    compiler setup + patch scripts; the built
                           script_compiler lands here (not committed)
-tests/                    converter and game-engine tests
+tests/                    tests for the editor, engine and builds
 docs/                     guides
-legacy/                   reserved for the original text-only BASIC
-                          runtime (not committed yet)
+legacy/                   the original text-only BASIC runtime
 ```
 
 ## Development
@@ -105,9 +137,15 @@ deliberately, regenerate it with `python3 tests/update_golden.py` and
 review the diff.
 
 CI byte-compiles the editor and runs the tests (GUI smoke tests
-included, under Xvfb) on Python 3.9–3.13,
+included, under Xvfb) on Python 3.10–3.13 and on macOS,
 enforces the 3.8 syntax floor, shellchecks `tools/*.sh`, and builds
 `script_compiler` from the pinned StoryTllrC64 commit on Linux and macOS.
+
+It also builds the web version and drives it in a real browser: both
+disks must match the desktop's byte for byte, and the Player, Map and
+Responses screens must match the desktop's output. When everything passes
+on `main`, CI publishes the web version. See
+[web/README.md](web/README.md) to build and test it yourself.
 
 ## Running your game on real hardware
 
