@@ -1,8 +1,9 @@
 #!/bin/sh
 # One-time setup for the site's AI option ("Let AI sketch one for you").
 #
-# Run by the Firebase project's owner in Google Cloud Shell, the terminal
-# built into the Google Cloud console, which is already signed in as you:
+# Run by the Firebase project's owner, in a terminal where Google's gcloud
+# command is signed in as them (gcloud auth login), or in Google Cloud
+# Shell, where it already is:
 #
 #     sh tools/setup_ai.sh
 #
@@ -28,7 +29,8 @@ bad()  { printf '  FAILED  %s\n' "$1"; FAILED=1; }
 quiet() { "$@" >/dev/null 2>&1; }
 
 if ! command -v gcloud >/dev/null 2>&1; then
-    echo "This needs the gcloud command. Run it in Google Cloud Shell:"
+    echo "This needs Google's gcloud command. Install it (on a Mac:"
+    echo "brew install --cask google-cloud-sdk), or run this in Google Cloud Shell:"
     echo "  https://console.cloud.google.com/?cloudshell=true"
     exit 1
 fi

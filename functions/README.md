@@ -51,12 +51,15 @@ Anthropic API key. The key is stored in Google Secret Manager as
 `ANTHROPIC_API_KEY`. It is never in this repository, in GitHub, or in the
 page.
 
-In [Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true):
+In a terminal with Google's `gcloud` command, signed in as the project's
+owner (`gcloud auth login`), from this repository's folder:
 
 ```sh
-git clone https://github.com/eharvey71/c64-adventure-maker
-sh c64-adventure-maker/tools/setup_ai.sh
+sh tools/setup_ai.sh
 ```
+
+([Google Cloud Shell](https://console.cloud.google.com/?cloudshell=true)
+has `gcloud` already signed in, if you would rather not install it.)
 
 The script lists what it does at its top. After it, the next publish from
 `main` puts the function online (the `Publish the AI option` job in
