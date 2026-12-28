@@ -176,20 +176,30 @@ jobs:
             OPT="$opt" bash web/check_compiler.sh || true
           done
 
-      # A download that stalls would otherwise hang until the job's time
-      # limit, so each attempt gets three minutes and there are three.
+      # Two downloads, and either can stall. Neither is killed while a
+      # system package install is under way: doing that leaves apt's lock
+      # behind, and every later attempt then fails.
+      #  - The browser itself: safe to stop and fetch again, so each try
+      #    gets four minutes.
+      #  - System packages (only if Chromium won't start without them):
+      #    apt is told to give up on a stalled connection and retry itself.
       - name: Install Chromium for the test
         working-directory: web
-        timeout-minutes: 10
+        timeout-minutes: 15
         run: |
+          npm install --no-save --no-audit --no-fund playwright
           for attempt in 1 2 3; do
-            if timeout 180 sh -c 'npm install --no-save --no-audit --no-fund playwright &&
-                                  npx playwright install --with-deps chromium'; then
-              exit 0
-            fi
-            echo "::warning::Installing Chromium stalled or failed (attempt $attempt of 3)"
+            if timeout 240 npx playwright install chromium; then break; fi
+            echo "::warning::Downloading Chromium stalled or failed (attempt $attempt of 3)"
+            if [ "$attempt" = 3 ]; then exit 1; fi
           done
-          exit 1
+          starts() { node -e "require('playwright').chromium.launch().then((b) => b.close())"; }
+          if ! starts; then
+            printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' \
+              | sudo tee /etc/apt/apt.conf.d/80-ci-retries
+            npx playwright install-deps chromium
+            starts
+          fi
 
       - name: The desktop editor's disks, for comparison
         timeout-minutes: 3
