@@ -3,7 +3,7 @@
 
 import {
   startPython, buildText, buildGraphical, capacity, responsesReport, importScene, scenePreview,
-  playerStart, playerCommand, mapData,
+  playerStart, playerCommand, playerPicture, mapData,
 } from "./python.js";
 
 const STORAGE_KEY = "c64-adventure-maker:game";
@@ -677,6 +677,35 @@ function wireMap() {
 // The desktop's game engine, run in the page's Python.
 
 let playing = false;
+let pictureRoom = null;      // the room whose picture is showing
+
+/**
+ * Show the current room's picture above the text, as the C64 does. It is
+ * the picture the graphical disk gets; redrawn only on a change of room.
+ */
+async function showPlayerPicture(room) {
+  if (room === pictureRoom) return;
+  let picture;
+  try {
+    picture = await playerPicture();
+  } catch (err) {                 // the game still plays without its picture
+    console.error(err);
+    $("player-picture-box").hidden = true;
+    return;
+  }
+  const { caption, width, height, rgb } = picture;
+  const canvas = $("player-picture");
+  canvas.width = width;
+  canvas.height = height;
+  const img = new ImageData(width, height);
+  for (let i = 0, j = 0; i < rgb.length; i += 3, j += 4) {
+    img.data[j] = rgb[i]; img.data[j + 1] = rgb[i + 1]; img.data[j + 2] = rgb[i + 2]; img.data[j + 3] = 255;
+  }
+  canvas.getContext("2d").putImageData(img, 0, 0);
+  $("player-picture-caption").textContent = caption;
+  $("player-picture-box").hidden = false;
+  pictureRoom = room;
+}
 
 function showPlayerState(state) {
   $("player-score").textContent = state.score;
@@ -689,6 +718,8 @@ function showPlayerState(state) {
 /** A different game was opened: the one being played is no longer it. */
 function resetPlayer() {
   playing = false;
+  pictureRoom = null;
+  $("player-picture-box").hidden = true;
   $("player-output").textContent = "";
   $("player-output").dataset.turns = "";
   for (const id of ["player-score", "player-inventory", "player-room"]) $(id).textContent = "—";
@@ -703,6 +734,8 @@ async function startGame() {
     const { text, state } = await playerStart(game);
     out.textContent = text;
     showPlayerState(state);
+    pictureRoom = null;                    // a new game: draw it afresh
+    await showPlayerPicture(state.room);
     playing = true;
     out.dataset.turns = "0";
     $("player-command").focus();
@@ -723,6 +756,7 @@ async function sendCommand() {
     const { text, state } = await playerCommand(command);
     out.textContent += text;
     showPlayerState(state);
+    await showPlayerPicture(state.room);
   } catch (err) {
     out.textContent += `\n> ${command}\nThat command stopped the game engine: ${err.message || err}\n`;
   }

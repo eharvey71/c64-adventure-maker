@@ -78,6 +78,12 @@ def player_start(game_json):
 def player_command(cmd):
     return json.dumps({"text": ed.player_turn(player, cmd), "state": ed.player_state(player)})
 
+def player_picture(out_path):
+    caption, rows = ed.player_picture(player)
+    Path(out_path).write_bytes(b"".join(rows))
+    return json.dumps({"caption": caption,
+                       "width": ed.ROOM_PICTURE_W, "height": ed.ROOM_PICTURE_H})
+
 def capacity_lines(game_json):
     game = json.loads(game_json)
     return json.dumps({k: {"text": ed.capacity_text(k, n, limit), "over": n > limit}
@@ -133,6 +139,17 @@ export async function scenePreview(koalaB64, cropOffset) {
 export async function playerStart(game) {
   const py = await startPython();
   return JSON.parse(py.globals.get("player_start")(JSON.stringify(game)));
+}
+
+/**
+ * The picture for the room the player is in, exactly as the graphical disk
+ * shows it: {caption, width, height, rgb} with rgb as width*height*3 bytes.
+ */
+export async function playerPicture() {
+  const py = await startPython();
+  const out = "/builds/player-picture.rgb";
+  const info = JSON.parse(py.globals.get("player_picture")(out));
+  return { ...info, rgb: py.FS.readFile(out) };
 }
 
 /** Run one command in the game started by playerStart; same shape back. */

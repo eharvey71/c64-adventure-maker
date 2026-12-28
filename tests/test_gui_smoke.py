@@ -271,6 +271,56 @@ class TestEditorSmoke(unittest.TestCase):
     def test_the_text_build_entry_point_exists(self):
         self.assertTrue(callable(self.app.export_and_build_text))
 
+    def start_two_room_game(self):
+        self.app.game["rooms"] = {
+            "1": {"name": "HALL", "description": "A HALL.", "exits": [0, 2, 0, 0]},
+            "2": {"name": "YARD", "description": "A YARD.", "exits": [1, 0, 0, 0],
+                  "scene_id": "ART"}}
+        self.app.game.setdefault("scenes", {})["ART"] = {
+            "name": "Art", "koala_b64": base64.b64encode(bytes(10001)).decode()}
+        self.app.start_game()
+        self.root.update()
+
+    def test_the_player_is_empty_until_a_game_starts(self):
+        self.assertIsNone(self.app.player_picture_photo)
+        self.assertEqual(self.app.player_picture_caption.get(), "")
+
+    def test_the_player_shows_the_starting_rooms_picture(self):
+        self.start_two_room_game()
+        photo = self.app.player_picture_photo
+        self.assertEqual((photo.width(), photo.height()), (640, 192))
+        self.assertEqual(self.app.player_picture_label.cget("image"), str(photo))
+        self.assertEqual(self.app.player_picture_caption.get(),
+                         "Room 1: placeholder (no scene attached)")
+        # top-left pixel is the placeholder's backdrop colour
+        want = tuple(ed.placeholder_room_rows(1)[0][:3])
+        self.assertEqual(tuple(photo.get(0, 0)), want)
+
+    def test_the_players_picture_changes_with_the_room(self):
+        self.start_two_room_game()
+        first = self.app.player_picture_photo
+        self.app.game_input.insert(0, "S")
+        self.app.execute_game_command()
+        self.root.update()
+        self.assertIsNot(self.app.player_picture_photo, first)
+        self.assertEqual(self.app.player_picture_caption.get(),
+                         "Room 2: scene Art")
+
+    def test_the_players_picture_is_kept_while_the_room_is_the_same(self):
+        self.start_two_room_game()
+        first = self.app.player_picture_photo
+        self.app.game_input.insert(0, "LOOK")
+        self.app.execute_game_command()
+        self.assertIs(self.app.player_picture_photo, first)
+
+    def test_restarting_goes_back_to_the_first_rooms_picture(self):
+        self.start_two_room_game()
+        self.app.game_input.insert(0, "S")
+        self.app.execute_game_command()
+        self.app.restart_game()
+        self.assertEqual(self.app.player_picture_caption.get(),
+                         "Room 1: placeholder (no scene attached)")
+
     def test_crop_control_with_no_scene_selected_does_not_crash(self):
         self.app._current_scene_id = None
         self.app.on_scene_crop_changed(48)   # must be a no-op, not an error

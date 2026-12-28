@@ -22,7 +22,8 @@ There are two ways to use it, and they open and save the same game files:
 - **Full game editor** — rooms, objects, vocabulary, messages, and
   responses, with a visual room map
 - **Instant playtesting** — a built-in Player tab runs your game as you
-  edit it, with a debug mode that shows exactly how commands are parsed
+  edit it, showing each room's picture as the disk will, with a debug mode
+  that shows exactly how commands are parsed
 - **Room graphics** — import C64 Koala images (from Multipaint,
   Retropixels, Dithertron, ...) in the Scenes tab and attach them to rooms;
   they appear on the C64's split screen. The C64 shows a 96-row band of

@@ -326,12 +326,15 @@ def write_png(path, width, height, rgb_rows):
 
 
 
-def koala_to_room_png(koala_b64, out_path, crop_offset=0):
+ROOM_PICTURE_W, ROOM_PICTURE_H = 320, CROP_ROWS   # a room's picture on the C64
+
+
+def koala_room_rows(koala_b64, crop_offset=0):
     """
-    Take a 96-row band from a 160x200 Koala scene, double horizontally,
-    and write a 320x96 PNG for StoryTllr. crop_offset must be a multiple
-    of 8 (cell-aligned) in 0..104 so the compiler's PNG->bitmap conversion
-    round-trips losslessly.
+    A room's picture from a 160x200 Koala scene: the 96-row band starting
+    at crop_offset, doubled horizontally. Returns 96 rows of 320 RGB pixels.
+    crop_offset must be a multiple of 8 (cell-aligned) in 0..104 so the
+    compiler's PNG->bitmap conversion round-trips losslessly.
     """
     crop_offset = normalize_crop_offset(crop_offset)
     rgb, w, h = decode_koala_to_rgb(base64.b64decode(koala_b64))
@@ -343,7 +346,13 @@ def koala_to_room_png(koala_b64, out_path, crop_offset=0):
             px = rgb[src + x * 3 : src + x * 3 + 3]
             row += px + px                      # 2x horizontal (multicolor aspect)
         rgb_rows.append(bytes(row))
-    write_png(out_path, 320, 96, rgb_rows)
+    return rgb_rows
+
+
+def koala_to_room_png(koala_b64, out_path, crop_offset=0):
+    """Write koala_room_rows as the 320x96 PNG StoryTllr's compiler reads."""
+    write_png(out_path, ROOM_PICTURE_W, ROOM_PICTURE_H,
+              koala_room_rows(koala_b64, crop_offset))
 
 
 # (bg, band) color pairs cycled by room number — distinct, visible C64 pairings.
@@ -359,11 +368,11 @@ PLACEHOLDER_THEMES = [
 ]
 
 
-def placeholder_room_png(room_num, out_path):
+def placeholder_room_rows(room_num):
     """
     Simple two-tone placeholder: sky/backdrop above a ground band, plus a
     horizon line, all aligned to 8px PNG cells (4px native) so any 4x8
-    native cell holds at most 2 colors.
+    native cell holds at most 2 colors. Returns 96 rows of 320 RGB pixels.
     """
     bg_i, band_i = PLACEHOLDER_THEMES[(room_num - 1) % len(PLACEHOLDER_THEMES)]
     bg, band = C64_PALETTE[bg_i], C64_PALETTE[band_i]
@@ -372,7 +381,42 @@ def placeholder_room_png(room_num, out_path):
     for y in range(96):
         color = bg if y < horizon else band
         rgb_rows.append(bytes(color) * 320)
-    write_png(out_path, 320, 96, rgb_rows)
+    return rgb_rows
+
+
+def placeholder_room_png(room_num, out_path):
+    """Write placeholder_room_rows as a 320x96 PNG."""
+    write_png(out_path, ROOM_PICTURE_W, ROOM_PICTURE_H,
+              placeholder_room_rows(room_num))
+
+
+def room_picture(game, room_id, fallback_crop=0):
+    """
+    The picture room `room_id` gets on the graphical disk, and why.
+
+    Returns (rows, sid, offset, problem):
+      rows     96 rows of 320 RGB pixels
+      sid      the scene the picture comes from, or None for a placeholder
+      offset   the first of the scene's rows shown, or None for a placeholder
+      problem  why a room with a scene still got a placeholder, else None
+
+    The disk build writes exactly these rows, and the Player shows them, so
+    what the Player shows is what ships.
+    """
+    room = game.get("rooms", {}).get(str(room_id), {})
+    sid = room.get("scene_id")
+    scene = game.get("scenes", {}).get(sid, {}) if sid else {}
+    koala = scene.get("koala_b64", "")
+    problem = None
+    if koala:
+        # Per-scene framing wins; fallback_crop is for scenes saved before
+        # the crop control existed.
+        offset = normalize_crop_offset(scene.get("crop_offset", fallback_crop))
+        try:
+            return koala_room_rows(koala, offset), sid, offset, None
+        except Exception as e:
+            problem = str(e)
+    return placeholder_room_rows(int(room_id)), None, None, problem
 
 
 # ---------------------------------------------------------------------------
@@ -1160,26 +1204,18 @@ class Converter:
         for rid, room in self.rooms.items():
             n = int(rid)
             out = png_dir / f"room{n:02d}_C64.png"
-            sid = room.get("scene_id")
-            scene = self.scenes.get(sid, {}) if sid else {}
-            koala = scene.get("koala_b64", "")
-            if koala:
-                # Per-scene framing wins; self.crop_offset is the fallback for
-                # scenes saved before the crop control existed.
-                offset = normalize_crop_offset(
-                    scene.get("crop_offset", self.crop_offset))
-                try:
-                    koala_to_room_png(koala, out, offset)
-                    made.append((out.name, f"from scene {sid} (rows "
-                                           f"{offset}-{offset + CROP_ROWS - 1})"))
-                    continue
-                except Exception as e:
-                    self.warnings.append(
-                        f"The scene '{sid}' on room {rid} couldn't be "
-                        f"converted ({e}) — a placeholder image is used "
-                        f"instead.")
-            placeholder_room_png(n, out)
-            made.append((out.name, "placeholder"))
+            rows, sid, offset, problem = room_picture(
+                self.game, rid, self.crop_offset)
+            if problem:
+                self.warnings.append(
+                    f"The scene '{room.get('scene_id')}' on room {rid} "
+                    f"couldn't be converted ({problem}) — a placeholder "
+                    f"image is used instead.")
+            write_png(out, ROOM_PICTURE_W, ROOM_PICTURE_H, rows)
+            made.append((out.name,
+                         f"from scene {sid} (rows "
+                         f"{offset}-{offset + CROP_ROWS - 1})" if sid
+                         else "placeholder"))
         return made
 
 
@@ -1799,6 +1835,31 @@ def player_state(engine):
         "inventory": [od["name"] for _, od in engine.inventory_objects()],
         "debug": engine.debug_log[-20:],
     }
+
+
+def player_picture(engine):
+    """
+    The picture for the room the player is in, as the graphical disk shows
+    it: (caption, rows), rows being 96 rows of 320 RGB pixels.
+    """
+    rid = engine.current_room
+    rows, sid, offset, problem = room_picture(
+        engine.game, rid, STORYTLLR_CROP_OFFSET)
+    if sid:
+        name = engine.game["scenes"][sid].get("name") or sid
+        caption = f"Room {rid}: scene {name}"
+    elif problem:
+        caption = (f"Room {rid}: placeholder (its scene couldn't be "
+                   f"converted: {problem})")
+    else:
+        caption = f"Room {rid}: placeholder (no scene attached)"
+    return caption, rows
+
+
+def rows_to_ppm(rows):
+    """Rows of RGB pixels as PPM bytes, which tk.PhotoImage reads."""
+    width = len(rows[0]) // 3
+    return f"P6\n{width} {len(rows)}\n255\n".encode("ascii") + b"".join(rows)
 
 
 # -- the Responses screen, shared by the desktop and web editors ----------
@@ -3493,10 +3554,10 @@ class AdventureEditor:
     def create_player_tab(self):
         """Game player UI"""
         tk.Label(self.player_tab,
-                 text="Text only. This plays your game's logic - rooms, "
-                      "objects, conditions and responses - and matches what "
-                      "the .adv build does. It never shows room artwork; to "
-                      "see your scenes, build the C64 disk.",
+                 text="This plays your game's logic - rooms, objects, "
+                      "conditions and responses - and matches what the .adv "
+                      "build does. The picture is the current room's, exactly "
+                      "as the graphical disk shows it.",
                  bg=self.colors["bg_dark"], fg=self.colors["fg_hint"],
                  font=self.fonts["sm"], anchor=tk.W, justify=tk.LEFT,
                  wraplength=900).pack(anchor=tk.W, padx=10, pady=(10, 0))
@@ -3534,8 +3595,21 @@ class AdventureEditor:
 
         ttk.Button(input_frame, text="Go", command=self.execute_game_command).pack(side=tk.LEFT)
 
+        # The current room's picture, as the graphical disk shows it: the
+        # C64 puts it above the text, so it goes above the text here too.
+        # Empty until a game starts.
+        self.player_picture_photo = None      # keep a reference, or Tk drops it
+        self.player_picture_room = None
+        self.player_picture_label = tk.Label(
+            game_frame, bg=self.colors["game_output_bg"], bd=0)
+        self.player_picture_label.pack(pady=(5, 0))
+        self.player_picture_caption = tk.StringVar(value="")
+        tk.Label(game_frame, textvariable=self.player_picture_caption,
+                 bg=self.colors["bg_dark"], fg=self.colors["fg_hint"],
+                 font=self.fonts["sm"]).pack()
+
         # Game output text — fills whatever space remains between the
-        # header above and the input bar reserved below.
+        # picture above and the input bar reserved below.
         self.game_output = tk.Text(game_frame, height=20, width=60,
                                   bg=self.colors["game_output_bg"], fg=self.colors["game_output_fg"],
                                   font=self.fonts["base"], wrap=tk.WORD, state=tk.DISABLED,
@@ -3638,13 +3712,28 @@ class AdventureEditor:
         self.game_output.insert(tk.END, player_opening(self.game_engine))
         self.game_output.config(state=tk.DISABLED)
 
+        self.player_picture_room = None       # a new game: draw it afresh
         self.update_state_panel()
 
+    def update_player_picture(self):
+        """Show the current room's picture; redrawn only on a change of room."""
+        rid = self.game_engine.current_room
+        if rid == self.player_picture_room:
+            return
+        caption, rows = player_picture(self.game_engine)
+        # 320x96 is small on a desktop screen; show it at twice the size.
+        photo = tk.PhotoImage(data=rows_to_ppm(rows), format="ppm").zoom(2)
+        self.player_picture_photo = photo
+        self.player_picture_label.config(image=photo)
+        self.player_picture_caption.set(caption)
+        self.player_picture_room = rid
+
     def update_state_panel(self):
-        """Update score, inventory, room — never touch game output"""
+        """Update score, inventory, room, picture — never touch game output"""
         if not self.game_engine:
             return
 
+        self.update_player_picture()
         state = player_state(self.game_engine)
         self.score_var.set(state["score"])
         self.room_var.set(state["room"])

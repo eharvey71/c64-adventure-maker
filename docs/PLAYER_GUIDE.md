@@ -78,8 +78,10 @@ Common cases:
 The Player tab and the built `.d64` play the same game, with small
 differences to know about:
 
-- The C64 game shows the room picture on the top of the screen; the
-  Player tab is text-only (by design — it's the fast iteration loop).
+- The Player tab shows the current room's picture above the text, as
+  the C64 does. It is the exact picture the graphical disk gets: the
+  scene's visible band, or the placeholder for a room with no scene. The
+  text below it is in the editor's own font and layout, not the C64's.
 - On the C64 (StoryTllr engine), score points always add up; the
   "Max Score" setting is ignored there.
 - Commands with two objects (like `USE KEY GATE`) additionally require

@@ -210,6 +210,17 @@ main { flex: 1; padding: 1rem; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.player-picture { margin: 0 0 .5rem; }
+.player-picture canvas {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 320 / 96;       /* the C64's picture area above the text */
+  image-rendering: pixelated;
+  background: #000;
+  border-radius: 4px;
+}
+.player-picture figcaption { margin-top: .2rem; font-size: .8rem; }
 .player-input { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; color: var(--hint); }
 .player-input input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .player-state { background: var(--bg-mid); border-radius: 6px; padding: .2rem .8rem .8rem; }

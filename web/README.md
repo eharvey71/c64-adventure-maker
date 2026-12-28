@@ -10,7 +10,8 @@ Two pages, built into `web/dist/` by `build.sh`:
   and Player, with the desktop's text-engine limit counters. Each screen's
   logic is the desktop's own code, run in the page. `test_editor.cjs`
   drives it in Chromium: open a game, build both disks and compare them
-  with the desktop's, play it, use the map, edit, reload, save.
+  with the desktop's, play it (text and room pictures), use the map, edit,
+  reload, save.
 - **`index.html`, the build proof** described below.
 
 **Online:** <https://c64-adventure-maker.web.app>. CI publishes the tested

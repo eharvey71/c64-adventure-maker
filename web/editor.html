@@ -191,8 +191,8 @@
     <div id="resp-report" class="resp-report" aria-live="polite"></div>
   </section>
   <section id="tab-player" role="tabpanel" hidden>
-    <p class="hint">Text only. This plays your game's logic — rooms, objects, conditions and responses — and
-      matches what the text build does. It never shows room artwork; to see your scenes, build the graphical disk.</p>
+    <p class="hint">This plays your game's logic — rooms, objects, conditions and responses — and matches what
+      the text build does. The picture is the current room's, exactly as the graphical disk shows it.</p>
     <div class="list-actions player-actions">
       <button type="button" id="player-start" class="primary">▶ Start game</button>
       <button type="button" id="player-restart">↻ Restart</button>
@@ -200,6 +200,10 @@
     </div>
     <div class="player">
       <div class="player-game">
+        <figure id="player-picture-box" class="player-picture" hidden>
+          <canvas id="player-picture" width="320" height="96" role="img" aria-labelledby="player-picture-caption"></canvas>
+          <figcaption id="player-picture-caption" class="hint"></figcaption>
+        </figure>
         <pre id="player-output" class="player-output" role="log" aria-label="Game output" tabindex="0"></pre>
         <form id="player-form" class="player-input">
           <label for="player-command">Command</label>

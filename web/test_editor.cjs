@@ -131,20 +131,52 @@ async function main() {
 import json, sys
 sys.path.insert(0, ${JSON.stringify(path.join(WEB, ".."))})
 import adventure_editor_v7 as ed
+import hashlib
 game, commands = json.load(sys.stdin)
+def picture(e):
+    caption, rows = ed.player_picture(e)
+    return {"caption": caption, "sha": hashlib.sha256(b"".join(rows)).hexdigest()}
 e = ed.GameEngine(game)
 text = ed.player_opening(e)
 opening = text
+pictures = [picture(e)]
 for c in commands:
     text += ed.player_turn(e, c)
-print(json.dumps({"opening": opening, "text": text, "state": ed.player_state(e)}))`],
+    pictures.append(picture(e))
+print(json.dumps({"opening": opening, "text": text, "state": ed.player_state(e),
+                  "pictures": pictures}))`],
       { input: JSON.stringify([source, commands]) }).toString());
+    // The picture on the page: its caption and the SHA-256 of its pixels.
+    const pagePicture = async () => ({
+      caption: await page.textContent("#player-picture-caption"),
+      sha: sha(Buffer.from(await page.$eval("#player-picture", (c) => {
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        const rgb = [];
+        for (let i = 0; i < d.length; i += 4) rgb.push(d[i], d[i + 1], d[i + 2]);
+        return rgb;
+      }))),
+    });
+    const samePicture = (a, b) => a.caption === b.caption && a.sha === b.sha;
     await tabTo("player");
+    check(await page.isHidden("#player-picture-box"), "the Player shows no picture before a game starts");
     await page.click("#player-start");
     await turnsDone(0);
     check(await page.textContent("#player-output") === desktopPlay.opening,
           "starting the game shows the title and the first room, as the desktop does");
-    for (let i = 0; i < commands.length; i++) await say(commands[i], i + 1);
+    let shown = await pagePicture();
+    check(await page.isVisible("#player-picture") && samePicture(shown, desktopPlay.pictures[0]),
+          "and the first room's picture, pixel for pixel the one the graphical disk gets",
+          `${shown.caption} ${shown.sha.slice(0, 12)} vs ${desktopPlay.pictures[0].caption}`);
+    const wrongPictures = [];
+    for (let i = 0; i < commands.length; i++) {
+      await say(commands[i], i + 1);
+      shown = await pagePicture();
+      if (!samePicture(shown, desktopPlay.pictures[i + 1])) wrongPictures.push(`${commands[i]}: ${shown.caption}`);
+    }
+    check(wrongPictures.length === 0
+          && new Set(desktopPlay.pictures.map((p) => p.sha)).size > 1,
+          "the picture follows the player from room to room, matching the desktop's each turn",
+          wrongPictures.join(" | ") || "the commands never changed room");
     check(await page.textContent("#player-output") === desktopPlay.text,
           `after ${commands.length} commands the output matches the desktop engine's, word for word`);
     check(await page.textContent("#player-score") === desktopPlay.state.score
@@ -355,6 +387,26 @@ print(json.dumps({"marks": marks, "body": body}))`],
     await tab("scenes");
     check((await page.textContent("#scene-usage")).startsWith("Used by: 1 ("),
           "the scene says which room uses it");
+    // The Player now shows that room with the scene's chosen band.
+    const sceneRoom = (await items.first().textContent()).split(":")[0].trim();
+    const wantScene = JSON.parse(execFileSync(python, ["-c", `
+import hashlib, json, sys
+sys.path.insert(0, ${JSON.stringify(path.join(WEB, ".."))})
+import adventure_editor_v7 as ed
+game = {}
+sid = ed.add_koala_scene(game, "tower.kla", open(sys.argv[1], "rb").read())
+rows = ed.koala_room_rows(game["scenes"][sid]["koala_b64"], 104)
+print(json.dumps({"sha": hashlib.sha256(b"".join(rows)).hexdigest(),
+                  "name": game["scenes"][sid]["name"]}))`, path.join(tmp, "tower.kla")]).toString());
+    await tabTo("player");
+    await page.click("#player-restart");
+    await turnsDone(0);
+    shown = await pagePicture();
+    check(String(source.settings.startroom) === sceneRoom
+          && shown.caption === `Room ${sceneRoom}: scene ${wantScene.name}` && shown.sha === wantScene.sha,
+          "the Player shows the imported scene on its room, with the band that was chosen",
+          `${shown.caption} ${shown.sha.slice(0, 12)} vs ${wantScene.sha.slice(0, 12)}`);
+    if (shots) await page.screenshot({ path: path.join(shots, "editor-player-scene.png") });
     await tab("rooms");
     await page.waitForTimeout(600);  // autosave runs after a short pause
 
