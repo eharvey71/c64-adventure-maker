@@ -37,6 +37,9 @@ server.listen(0, "127.0.0.1", async () => {
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+    // The AI option's function is not part of this test (web/test_ai.cjs
+    // covers it); unreachable, as it is before it has been published.
+    await context.route("https://us-central1-c64-adventure-maker.cloudfunctions.net/**", (r) => r.abort());
     const page = await context.newPage();
     // What the page asks, and how this test answers the next question.
     const asked = [];
@@ -80,7 +83,9 @@ server.listen(0, "127.0.0.1", async () => {
           && /sh tools\/setup_compiler\.sh/.test(await page.textContent(".desktop .steps"))
           && /python3 adventure_editor_v7\.py/.test(await page.textContent(".desktop .steps")),
           "with the setup steps beside it");
-    check(/Not available yet/.test(await page.textContent(".ai")) && await page.locator(".ai a, .ai button").count() === 0,
+    await page.waitForSelector('#ai[data-state="off"]');
+    check(/Not available yet/.test(await page.textContent("#ai-off"))
+          && await page.locator(".ai a:visible, .ai button:visible, .ai textarea:visible").count() === 0,
           "the AI option says it isn't available yet, and offers nothing to click");
     if (shots) await page.screenshot({ path: path.join(shots, "home.png"), fullPage: true });
 
@@ -165,7 +170,9 @@ server.listen(0, "127.0.0.1", async () => {
     }
 
     // ---- on a phone
-    const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await phoneContext.route("https://us-central1-c64-adventure-maker.cloudfunctions.net/**", (r) => r.abort());
+    const phone = await phoneContext.newPage();
     await phone.goto(`${base}/`);
     await phone.waitForSelector('#samples[data-state="ready"]');
     const over = await phone.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -8,7 +8,12 @@ Three pages, built into `web/dist/` by `build.sh`:
   `examples/index.json`, laid out as `games/` by `samples.py`. Opening is
   a plain link, `editor.html?new=1` or `editor.html?game=<id>`; the editor
   asks before replacing an adventure that has been edited.
-  `test_home.cjs` drives it in Chromium.
+  `test_home.cjs` drives it in Chromium. The card "Let AI sketch one for
+  you" talks to a Cloud Function ([functions/](../functions/README.md));
+  the adventure it gets is kept in the browser and opened with
+  `editor.html?sketch=1`. Until that function is published the card says
+  the option is not available. `test_ai.cjs` drives the card with the
+  function played by the test.
 - **`editor.html`, the web editor.** It opens and saves the same `.json`
   files as the desktop editor and builds both disks with the same Python,
   so the disks are byte-identical. Work is kept in the browser as you go;
@@ -26,6 +31,7 @@ build from `main` to Firebase Hosting (project `c64-adventure-maker`,
 configured in `firebase.json`): `web/dist` as it stands, with the front
 page at the site's root. The page is public,
 but it holds no game data: each person's game stays in their own browser.
+The AI option is the only part that runs on a server.
 Files are served with `no-cache`, so a new version shows up on the next
 load. Publishing needs the repository secret
 `FIREBASE_SERVICE_ACCOUNT_C64_ADVENTURE_MAKER` (a service-account key with

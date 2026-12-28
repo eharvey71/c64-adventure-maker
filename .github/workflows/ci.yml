@@ -227,6 +227,12 @@ jobs:
         timeout-minutes: 5
         run: node web/test_home.cjs
 
+      # The front page's AI option, with the function that asks Claude
+      # played by the test (its answer made by the function's own Python).
+      - name: The AI option's card works end to end
+        timeout-minutes: 5
+        run: node web/test_ai.cjs
+
       # The hosted site is the tested build, as it stands: the front page
       # at the root, the editor and the build proof beside it. Only main is
       # published.
@@ -236,6 +242,23 @@ jobs:
           name: site
           path: web/dist
           retention-days: 7
+
+  # The AI option's Cloud Function (functions/) with the packages it runs
+  # on. Claude and the database are stand-ins: no key, nothing spent.
+  ai:
+    name: AI option (the function, with its own packages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what the function runs on
+        run: pip install -r functions/requirements.txt
+      - name: Run its tests
+        run: >
+          python -m unittest -v
+          tests.test_ai_function tests.test_ai_sketch tests.test_ai_service
 
   # Publishes the web editor to Firebase Hosting (project
   # c64-adventure-maker, see firebase.json) once every other job has passed.
@@ -259,3 +282,72 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_C64_ADVENTURE_MAKER }}
           projectId: c64-adventure-maker
           channelId: live
+
+  # Publishes the AI option's Cloud Function, after the site itself.
+  #
+  # The function needs things only the project's owner can set up: the
+  # pay-as-you-go plan and an Anthropic API key in Secret Manager
+  # (tools/setup_ai.sh does it, see functions/README.md). Until that has
+  # been done this job says so and publishes nothing; the front page then
+  # shows the option as not available. No key is ever in this repository
+  # or in GitHub.
+  deploy-ai:
+    name: Publish the AI option
+    if: github.ref == 'refs/heads/main'
+    needs: [deploy, ai]
+    runs-on: ubuntu-latest
+    env:
+      PROJECT: c64-adventure-maker
+      FIREBASE: npx --yes firebase-tools@16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sign in as the publishing account
+        env:
+          ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_C64_ADVENTURE_MAKER }}
+        run: |
+          printf '%s' "$ACCOUNT" > "$RUNNER_TEMP/account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/account.json" >> "$GITHUB_ENV"
+
+      # Set up means: the key's secret exists and this account can see it.
+      - name: Has the owner set the AI option up?
+        id: setup
+        run: |
+          if $FIREBASE functions:secrets:get ANTHROPIC_API_KEY --project "$PROJECT" > check.txt 2>&1; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The AI option has not been set up yet (tools/setup_ai.sh), so it was not published."
+          fi
+          cat check.txt
+
+      - name: Publish the function and the database's rules
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          cp adventure_editor_v7.py functions/
+          python3.12 -m venv functions/venv
+          functions/venv/bin/pip install --quiet -r functions/requirements.txt
+          $FIREBASE deploy --only functions,firestore:rules \
+            --project "$PROJECT" --non-interactive --force
+
+      # Asking whether it is on costs nothing and reads the day's count, so
+      # it shows the function started, and can reach its database.
+      - name: The function answers
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          url="https://us-central1-$PROJECT.cloudfunctions.net/sketch"
+          for attempt in 1 2 3 4 5 6; do
+            if answer=$(curl --silent --show-error --fail --max-time 60 "$url"); then
+              echo "$answer"
+              case "$answer" in *'"available": true'*) exit 0 ;; esac
+            fi
+            sleep 10
+          done
+          echo "::error::The function did not answer that it is available."
+          exit 1

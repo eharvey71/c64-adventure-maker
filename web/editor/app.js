@@ -11,6 +11,7 @@ const STORAGE_KEY = "c64-adventure-maker:game";
 // a blank one): replacing it then loses nothing. Any edit clears it. The
 // front page (home/home.js) reads both keys.
 const UNTOUCHED_KEY = "c64-adventure-maker:untouched";
+const SKETCH_KEY = "c64-adventure-maker:sketch";   // an AI-made adventure from the front page
 const DIRECTIONS = ["N", "S", "E", "W"];
 
 const newGame = () => ({
@@ -921,18 +922,38 @@ function loadGame(data, source) {
   showResult("info", `Opened ${source}.`);
 }
 
+/** The AI-made adventure the front page left in this browser, if any. */
+function waitingSketch() {
+  try {
+    const made = JSON.parse(localStorage.getItem(SKETCH_KEY));
+    return made && made.game && made.game.settings && made.game.rooms ? made : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * The front page's links: editor.html?new=1 starts a blank adventure and
- * editor.html?game=<id> opens the sample games/<id>.json. Edited work kept
- * in this browser is never replaced without asking.
+ * The front page's links: editor.html?new=1 starts a blank adventure,
+ * editor.html?game=<id> opens the sample games/<id>.json, and
+ * editor.html?sketch=1 opens the AI-made adventure the front page left in
+ * this browser. Edited work kept in this browser is never replaced without
+ * asking.
  */
 async function openFromLink() {
   const params = new URLSearchParams(location.search);
   const sample = params.get("game");
-  if (sample === null && !params.has("new")) return;
+  const sketch = params.has("sketch");
+  if (sample === null && !params.has("new") && !sketch) return;
   // Drop the request from the address, so a reload carries on with the
   // adventure instead of starting it over.
   history.replaceState(null, "", location.pathname);
+  const made = sketch ? waitingSketch() : null;
+  if (sketch && !made) {
+    // said before anything is asked: there is nothing to replace the work with
+    showResult("error", "There is no AI adventure waiting in this browser. "
+                      + "Make one on the front page.");
+    return;
+  }
   if (keptWorkWouldBeLost()) {
     const title = game.settings.title || "your adventure";
     if (!confirm(`Replace “${title}”, the adventure kept in this browser?\n\n`
@@ -940,6 +961,17 @@ async function openFromLink() {
       showResult("info", `Kept “${title}”. Nothing was replaced.`);
       return;
     }
+  }
+  if (sketch) {
+    loadGame(made.game, `the AI adventure ${made.game.settings.title}`);
+    // Unlike a sample, this can't be had again: treat it as work to keep.
+    markUntouched(false);
+    try { localStorage.removeItem(SKETCH_KEY); } catch { /* nothing to clear */ }
+    const way = (made.walkthrough || []).join(", ");
+    showResult("info", `Opened the AI adventure ${game.settings.title}. `
+                     + "It is a starting point: change anything you like.",
+               (made.notes || []).concat(way ? [`One way to finish it: ${way}`] : []));
+    return;
   }
   if (sample === null) {
     loadGame(newGame(), "a new adventure");

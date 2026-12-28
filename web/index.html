@@ -31,11 +31,40 @@
     </ul>
   </section>
 
-  <section class="card ai" aria-labelledby="ai-title">
+  <section class="card ai" id="ai" aria-labelledby="ai-title" data-state="checking">
     <h2 id="ai-title">Let AI sketch one for you</h2>
     <p>Describe an idea in a sentence or two and get a small starter adventure, with rooms, objects and a puzzle
       or two, ready to open in the editor and make your own.</p>
-    <p class="soon">Not available yet. It is being set up.</p>
+    <p class="soon" id="ai-off">Not available yet. It is being set up.</p>
+
+    <form id="ai-form" hidden>
+      <label for="ai-idea">Your idea</label>
+      <textarea id="ai-idea" rows="3" maxlength="400"
+                placeholder="A lighthouse keeper vanished on the night of the storm"></textarea>
+      <div class="actions">
+        <button class="button primary" id="ai-go" type="submit">Sketch it</button>
+        <span class="hint" id="ai-left"></span>
+      </div>
+      <p class="hint">Your idea is sent to Anthropic's Claude, which writes the adventure. It is then played
+        through by a program, so you only get one that can be finished.</p>
+    </form>
+
+    <p id="ai-working" role="status" hidden>Writing your adventure and playing it through to check it.
+      This usually takes a minute or two. <span id="ai-clock"></span></p>
+    <p id="ai-error" class="trouble" role="alert" hidden></p>
+
+    <div id="ai-made" hidden>
+      <h3 id="ai-made-title"></h3>
+      <p class="size" id="ai-made-size"></p>
+      <ul id="ai-notes" class="notes" hidden></ul>
+      <div class="actions">
+        <a class="button primary" id="ai-open" href="editor.html?sketch=1">Open in the editor</a>
+      </div>
+      <details>
+        <summary>Show one way to finish it</summary>
+        <p id="ai-solution" class="solution"></p>
+      </details>
+    </div>
   </section>
 
   <section class="card desktop" aria-labelledby="desktop-title">

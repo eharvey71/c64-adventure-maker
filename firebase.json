@@ -8,5 +8,17 @@
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }
     ]
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "python312",
+      "ignore": ["venv", "__pycache__", "*.pyc", ".gitignore", "README.md"],
+      "predeploy": ["cp \"$PROJECT_DIR/adventure_editor_v7.py\" \"$RESOURCE_DIR/\""]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

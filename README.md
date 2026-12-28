@@ -42,14 +42,18 @@ Marco Giorgini (MIT license) — see `engine/ATTRIBUTION.md`.
 ## The web version
 
 Open **<https://c64-adventure-maker.web.app>**. The front page lets you
-carry on with your adventure, start a blank one, or open one of the sample
-adventures. The editor has every screen the desktop app has — Map, Rooms, Scenes, Objects,
+carry on with your adventure, start a blank one, open one of the sample
+adventures, or have AI sketch a starter adventure from an idea (when the
+site's owner has switched that on; see [functions/README.md](functions/README.md)).
+The editor has every screen the desktop app has — Map, Rooms, Scenes, Objects,
 Vocabulary, Messages, Responses and Player — and two build buttons:
 
 - **Build text disk** and **Build graphical disk** each download a
   finished `.d64`. The disks are byte-for-byte the same as the desktop
   app's, because the page runs the desktop's own Python code (and
   StoryTllr's compiler) inside your browser. Nothing is sent to a server.
+  (The one exception is the AI option: the idea you type there is sent to
+  Anthropic's Claude.)
 - **Your work stays in your browser.** It is kept as you type, in that
   browser on that device only. **Save** downloads the game as a `.json`
   file; **Open…** loads one. To move a game between devices, or between
@@ -117,6 +121,7 @@ c64build.py               BASIC tokeniser and .d64 writer, in Python
 example_castle.json       sample game
 examples/                 more sample games, and the list of them all
 web/                      the web version: pages, build and browser tests
+functions/                the AI option's server piece (a Cloud Function)
 firebase.json             where the web version is hosted
 engine/                   bundled StoryTllrC64 runtime files
                           (player program, standard library, font)
@@ -147,7 +152,8 @@ enforces the 3.8 syntax floor, shellchecks `tools/*.sh`, and builds
 It also builds the web version and drives it in a real browser: both
 disks must match the desktop's byte for byte, and the Player, Map and
 Responses screens must match the desktop's output. When everything passes
-on `main`, CI publishes the web version. See
+on `main`, CI publishes the web version. The AI option's function is
+tested with Claude replaced by a stand-in, so CI needs no key. See
 [web/README.md](web/README.md) to build and test it yourself.
 
 ## Running your game on real hardware

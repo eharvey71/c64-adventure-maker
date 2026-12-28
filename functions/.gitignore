@@ -1,0 +1,4 @@
+venv/
+__pycache__/
+# copied in from the repository root when the function is published
+adventure_editor_v7.py

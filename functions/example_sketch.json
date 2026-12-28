@@ -1,0 +1,237 @@
+{
+ "title": "THE LIGHTHOUSE",
+ "win_message": "THE BEAM SWEEPS THE SEA. THE SHIP TURNS AWAY FROM THE ROCKS. YOU SAVED THEM ALL!",
+ "start_room": 1,
+ "rooms": [
+  {
+   "id": 1,
+   "name": "ROCKY BEACH",
+   "description": "WAVES CRASH ON THE ROCKS AS A STORM ROLLS IN. A PATH CLIMBS NORTH TO THE LIGHTHOUSE. A BOATHOUSE STANDS TO THE EAST.",
+   "north": 2,
+   "south": 0,
+   "east": 3,
+   "west": 0
+  },
+  {
+   "id": 2,
+   "name": "LIGHTHOUSE DOOR",
+   "description": "THE LIGHTHOUSE TOWERS ABOVE YOU, ITS LAMP DARK. THE WAY IN IS NORTH, THROUGH A HEAVY OAK DOOR. THE BEACH IS SOUTH.",
+   "north": 0,
+   "south": 1,
+   "east": 0,
+   "west": 0
+  },
+  {
+   "id": 3,
+   "name": "BOATHOUSE",
+   "description": "A DAMP SHED THAT SMELLS OF TAR. OLD NETS HANG FROM THE RAFTERS. THE BEACH IS WEST.",
+   "north": 0,
+   "south": 0,
+   "east": 0,
+   "west": 1
+  },
+  {
+   "id": 4,
+   "name": "GROUND FLOOR",
+   "description": "A ROUND STONE ROOM. A SPIRAL STAIR WINDS UP TO THE NORTH. THE KEEPER'S QUARTERS ARE EAST. THE DOOR OUT IS SOUTH.",
+   "north": 5,
+   "south": 2,
+   "east": 6,
+   "west": 0
+  },
+  {
+   "id": 5,
+   "name": "WATCH ROOM",
+   "description": "HALFWAY UP THE TOWER. RAIN LASHES A SMALL WINDOW. A LADDER LEADS UP NORTH TO THE LAMP ROOM. THE STAIR GOES DOWN SOUTH.",
+   "north": 0,
+   "south": 4,
+   "east": 0,
+   "west": 0
+  },
+  {
+   "id": 6,
+   "name": "KEEPER'S QUARTERS",
+   "description": "A NARROW BED AND A COLD STOVE. NOBODY HAS BEEN HERE FOR DAYS. THE GROUND FLOOR IS WEST.",
+   "north": 0,
+   "south": 0,
+   "east": 0,
+   "west": 4
+  },
+  {
+   "id": 7,
+   "name": "LAMP ROOM",
+   "description": "GLASS WALLS LOOK OUT OVER A BLACK SEA. FAR OUT, A SHIP'S LIGHTS DRIFT TOWARD THE ROCKS. THE LADDER GOES DOWN SOUTH.",
+   "north": 0,
+   "south": 5,
+   "east": 0,
+   "west": 0
+  }
+ ],
+ "objects": [
+  {
+   "id": "KEY",
+   "name": "IRON KEY",
+   "room": 3,
+   "description": "A HEAVY IRON KEY ON A LOOP OF TARRED STRING.",
+   "takeable": true
+  },
+  {
+   "id": "GREASE",
+   "name": "TIN OF GREASE",
+   "room": 3,
+   "description": "A TIN OF THICK BLACK GREASE FOR BOAT FITTINGS.",
+   "takeable": true
+  },
+  {
+   "id": "OIL",
+   "name": "CAN OF LAMP OIL",
+   "room": 4,
+   "description": "A FULL CAN OF LAMP OIL. IT SLOSHES WHEN YOU SHAKE IT.",
+   "takeable": true
+  },
+  {
+   "id": "MATCHES",
+   "name": "BOX OF MATCHES",
+   "room": 6,
+   "description": "A BOX OF MATCHES, STILL DRY.",
+   "takeable": true
+  },
+  {
+   "id": "DOOR",
+   "name": "OAK DOOR",
+   "room": 2,
+   "description": "A HEAVY OAK DOOR WITH AN IRON LOCK. IT WILL NOT BUDGE.",
+   "takeable": false
+  },
+  {
+   "id": "HATCH",
+   "name": "RUSTED HATCH",
+   "room": 5,
+   "description": "AN IRON HATCH AT THE TOP OF THE LADDER. ITS HINGES ARE RUSTED SOLID.",
+   "takeable": false
+  },
+  {
+   "id": "LOGBOOK",
+   "name": "KEEPER'S LOGBOOK",
+   "room": 6,
+   "description": "A LEATHER LOGBOOK LYING OPEN ON THE BED.",
+   "takeable": false
+  },
+  {
+   "id": "LAMP",
+   "name": "GREAT LAMP",
+   "room": 7,
+   "description": "A HUGE BRASS LAMP BEHIND A GLASS LENS. ITS RESERVOIR HAS A FILLER CAP.",
+   "takeable": false
+  }
+ ],
+ "verbs": [
+  {
+   "verb": "READ",
+   "synonyms": [
+    "STUDY"
+   ]
+  },
+  {
+   "verb": "LIGHT",
+   "synonyms": [
+    "IGNITE"
+   ]
+  },
+  {
+   "verb": "FILL",
+   "synonyms": [
+    "REFILL"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "key": "LOG_ENTRY",
+   "text": "THE LAST ENTRY READS 'STORM COMING. THE SUPPLY SHIP IS DUE TONIGHT. THE LAMP IS OUT OF OIL AND THE HATCH HAS RUSTED SHUT. I AM GOING FOR HELP.'"
+  }
+ ],
+ "responses": [
+  {
+   "command": "USE KEY DOOR",
+   "condition": "HAS KEY,AT 2",
+   "message": "THE KEY TURNS WITH A CLUNK. THE OAK DOOR SWINGS OPEN TO THE NORTH.",
+   "action": "UNLOCK NORTH 2 TO 4,REMOVE KEY,SCORE 20"
+  },
+  {
+   "command": "READ LOGBOOK",
+   "condition": "AT 6",
+   "message": "",
+   "action": "MSG LOG_ENTRY"
+  },
+  {
+   "command": "USE GREASE HATCH",
+   "condition": "HAS GREASE,AT 5",
+   "message": "YOU WORK GREASE INTO THE HINGES. THE HATCH CREAKS OPEN. THE WAY NORTH IS CLEAR.",
+   "action": "UNLOCK NORTH 5 TO 7,REMOVE GREASE,SCORE 30"
+  },
+  {
+   "command": "EXAMINE LAMP",
+   "condition": "AT 7,NOT FLAG.LAMP_FULL",
+   "message": "THE GREAT LAMP IS DARK. ITS RESERVOIR IS BONE DRY.",
+   "action": ""
+  },
+  {
+   "command": "EXAMINE LAMP",
+   "condition": "AT 7,FLAG.LAMP_FULL",
+   "message": "THE RESERVOIR IS FULL OF OIL. THE WICK IS READY TO LIGHT.",
+   "action": ""
+  },
+  {
+   "command": "USE OIL LAMP",
+   "condition": "HAS OIL,AT 7",
+   "message": "YOU POUR THE OIL INTO THE RESERVOIR UNTIL IT IS FULL.",
+   "action": "SET FLAG.LAMP_FULL,REMOVE OIL,SCORE 50"
+  },
+  {
+   "command": "FILL LAMP",
+   "condition": "HAS OIL,AT 7",
+   "message": "YOU POUR THE OIL INTO THE RESERVOIR UNTIL IT IS FULL.",
+   "action": "SET FLAG.LAMP_FULL,REMOVE OIL,SCORE 50"
+  },
+  {
+   "command": "LIGHT LAMP",
+   "condition": "AT 7,NOT FLAG.LAMP_FULL",
+   "message": "THE WICK SPUTTERS AND DIES. THE LAMP NEEDS OIL.",
+   "action": ""
+  },
+  {
+   "command": "LIGHT LAMP",
+   "condition": "HAS MATCHES,AT 7,FLAG.LAMP_FULL",
+   "message": "YOU STRIKE A MATCH. THE GREAT LAMP ROARS INTO LIFE!",
+   "action": "SCORE 100,WINXXX"
+  },
+  {
+   "command": "LIGHT LAMP",
+   "condition": "AT 7,FLAG.LAMP_FULL",
+   "message": "YOU HAVE NOTHING TO LIGHT IT WITH.",
+   "action": ""
+  }
+ ],
+ "walkthrough": [
+  "E",
+  "TAKE KEY",
+  "TAKE GREASE",
+  "W",
+  "N",
+  "USE KEY DOOR",
+  "N",
+  "TAKE OIL",
+  "E",
+  "READ LOGBOOK",
+  "TAKE MATCHES",
+  "W",
+  "N",
+  "USE GREASE HATCH",
+  "N",
+  "X LAMP",
+  "LIGHT LAMP",
+  "FILL LAMP",
+  "LIGHT LAMP"
+ ]
+}

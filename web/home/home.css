@@ -53,6 +53,22 @@ main {
   border: 1px dashed var(--border); border-radius: 4px; color: var(--hint);
 }
 
+.ai label { display: block; margin: .8rem 0 .3rem; font-weight: 600; color: var(--accent); }
+.ai textarea {
+  display: block; width: 100%; box-sizing: border-box; padding: .5rem .6rem; resize: vertical;
+  background: var(--bg-dark); color: var(--fg); border: 1px solid var(--border); border-radius: 5px;
+  font: inherit;
+}
+.ai textarea:focus-visible, button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+button.button { font: inherit; font-weight: 600; cursor: pointer; }
+button.button:disabled { opacity: .55; cursor: default; }
+.ai .size { margin: .1rem 0 .5rem; font-size: .9rem; color: var(--hint); }
+.ai .notes { margin: .2rem 0 .6rem; padding-left: 1.2rem; font-size: .92rem; color: var(--hint); }
+.ai details { margin-top: .9rem; }
+.ai summary { cursor: pointer; color: var(--link); }
+.ai .solution { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .88rem; overflow-wrap: anywhere; }
+.trouble { padding: .5rem .7rem; border: 1px solid #a05a3a; border-radius: 5px; background: #3a231b; color: #ffd9c4; }
+
 a { color: var(--link); }
 a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-top: .9rem; }
