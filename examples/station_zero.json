@@ -1,0 +1,241 @@
+{
+  "settings": {
+    "title": "STATION ZERO",
+    "author": "C64 Adventure Maker",
+    "version": "1.0",
+    "startroom": 1,
+    "maxscore": 200,
+    "winmessage": "THE POD KICKS FREE OF THE STATION. EARTH FILLS THE WINDOW. YOU ARE GOING HOME!"
+  },
+  "rooms": {
+    "1": {
+      "name": "CRYO BAY",
+      "description": "YOU WAKE IN A FROSTED CRYO POD. RED EMERGENCY LIGHTS FLICKER. THE STATION IS SILENT. A CORRIDOR LEADS EAST.",
+      "exits": [
+        0,
+        0,
+        2,
+        0
+      ],
+      "scene_id": null
+    },
+    "2": {
+      "name": "MAIN CORRIDOR",
+      "description": "A LONG CORRIDOR FULL OF DRIFTING DEBRIS. DOORS LEAD NORTH AND SOUTH. THE BRIDGE IS EAST, BEHIND A BLAST DOOR. THE CRYO BAY IS WEST.",
+      "exits": [
+        3,
+        4,
+        0,
+        1
+      ],
+      "scene_id": null
+    },
+    "3": {
+      "name": "CREW QUARTERS",
+      "description": "ROWS OF EMPTY BUNKS. PHOTOS OF EARTH ARE TAPED TO THE WALLS. THE CORRIDOR IS SOUTH.",
+      "exits": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "4": {
+      "name": "ENGINEERING",
+      "description": "SILENT MACHINES FILL THE ROOM. THE MAIN REACTOR IS COLD AND DARK. THE CORRIDOR IS NORTH. A STORE ROOM IS SOUTH.",
+      "exits": [
+        2,
+        5,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "5": {
+      "name": "STORE ROOM",
+      "description": "SHELVES OF SPARE PARTS, MOST OF THEM LOOTED. ENGINEERING IS NORTH.",
+      "exits": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "6": {
+      "name": "BRIDGE",
+      "description": "DEAD SCREENS RING THE COMMANDER'S CHAIR. A SERVICE ROBOT STANDS IN THE CORNER. THE POD BAY IS NORTH. THE CORRIDOR IS WEST.",
+      "exits": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "scene_id": null
+    },
+    "7": {
+      "name": "POD BAY",
+      "description": "ONE ESCAPE POD IS LEFT IN ITS CRADLE. THROUGH THE PORT YOU SEE THE BLUE CURVE OF EARTH. THE BRIDGE IS SOUTH.",
+      "exits": [
+        0,
+        6,
+        0,
+        0
+      ],
+      "scene_id": null
+    }
+  },
+  "objects": {
+    "HELMET": {
+      "name": "SPACE HELMET",
+      "start_room": 3,
+      "description": "A SCUFFED HELMET WITH A GOOD SEAL. IT FITS.",
+      "properties": "TAKEABLE"
+    },
+    "CELL": {
+      "name": "FUEL CELL",
+      "start_room": 5,
+      "description": "A HEAVY FUEL CELL. ITS GAUGE READS FULL.",
+      "properties": "TAKEABLE"
+    },
+    "KEYCARD": {
+      "name": "COMMANDER'S KEYCARD",
+      "start_room": 1,
+      "description": "A KEYCARD ON A LANYARD. IT HAS THE COMMANDER'S PHOTO ON IT.",
+      "properties": "TAKEABLE"
+    },
+    "BLASTDOOR": {
+      "name": "BLAST DOOR",
+      "start_room": 2,
+      "description": "A THICK BLAST DOOR TO THE EAST. WITH NO POWER IT WILL NOT OPEN.",
+      "properties": "FIXED"
+    },
+    "REACTOR": {
+      "name": "MAIN REACTOR",
+      "start_room": 4,
+      "description": "THE REACTOR IS SHUT DOWN. AN EMPTY SLOT IS MARKED 'FUEL CELL'.",
+      "properties": "FIXED"
+    },
+    "ROBOT": {
+      "name": "SERVICE ROBOT",
+      "start_room": 6,
+      "description": "A DENTED SERVICE ROBOT. ONE EYE GLOWS FAINTLY.",
+      "properties": "FIXED"
+    },
+    "CONSOLE": {
+      "name": "POD CONSOLE",
+      "start_room": 6,
+      "description": "A CONSOLE WITH A CARD SLOT. A LABEL READS 'POD BAY ACCESS'.",
+      "properties": "FIXED"
+    },
+    "POD": {
+      "name": "ESCAPE POD",
+      "start_room": 7,
+      "description": "A ONE-PERSON ESCAPE POD. A SIGN SAYS 'HELMETS MUST BE WORN'.",
+      "properties": "FIXED"
+    }
+  },
+  "vocabulary": {
+    "NORTH": [
+      "N"
+    ],
+    "SOUTH": [
+      "S"
+    ],
+    "EAST": [
+      "E"
+    ],
+    "WEST": [
+      "W"
+    ],
+    "LOOK": [
+      "L"
+    ],
+    "TAKE": [
+      "GET",
+      "GRAB"
+    ],
+    "DROP": [
+      "LEAVE"
+    ],
+    "EXAMINE": [
+      "X",
+      "INSPECT",
+      "SEARCH"
+    ],
+    "INVENTORY": [
+      "I",
+      "INV"
+    ],
+    "USE": [
+      "WITH"
+    ],
+    "TALK": [
+      "SPEAK",
+      "ASK"
+    ],
+    "LAUNCH": [
+      "FLY",
+      "START"
+    ],
+    "INSERT": [
+      "PUT",
+      "LOAD"
+    ]
+  },
+  "messages": {
+    "ROBOT_HINT": "THE ROBOT'S VOICE CRACKLES 'CREW EVACUATED. ONE POD REMAINS. INSERT COMMAND KEYCARD IN CONSOLE FOR POD BAY ACCESS. WEAR A HELMET.'"
+  },
+  "responses": [
+    {
+      "command": "USE CELL REACTOR",
+      "condition": "HAS CELL,AT 4",
+      "message": "YOU SLIDE THE FUEL CELL HOME. THE REACTOR HUMS AND THE LIGHTS COME ON. SOMEWHERE A BLAST DOOR OPENS.",
+      "action": "SET FLAG.POWER,REMOVE CELL,UNLOCK EAST 2 TO 6,SCORE 50"
+    },
+    {
+      "command": "INSERT CELL",
+      "condition": "HAS CELL,AT 4",
+      "message": "YOU SLIDE THE FUEL CELL HOME. THE REACTOR HUMS AND THE LIGHTS COME ON. SOMEWHERE A BLAST DOOR OPENS.",
+      "action": "SET FLAG.POWER,REMOVE CELL,UNLOCK EAST 2 TO 6,SCORE 50"
+    },
+    {
+      "command": "EXAMINE BLASTDOOR",
+      "condition": "AT 2,FLAG.POWER",
+      "message": "THE BLAST DOOR STANDS OPEN. THE BRIDGE IS EAST.",
+      "action": ""
+    },
+    {
+      "command": "TALK ROBOT",
+      "condition": "AT 6",
+      "message": "",
+      "action": "MSG ROBOT_HINT"
+    },
+    {
+      "command": "USE KEYCARD CONSOLE",
+      "condition": "HAS KEYCARD,AT 6",
+      "message": "THE CONSOLE CHIRPS AND KEEPS THE CARD. THE POD BAY DOORS SLIDE OPEN TO THE NORTH.",
+      "action": "UNLOCK NORTH 6 TO 7,REMOVE KEYCARD,SCORE 50"
+    },
+    {
+      "command": "INSERT KEYCARD",
+      "condition": "HAS KEYCARD,AT 6",
+      "message": "THE CONSOLE CHIRPS AND KEEPS THE CARD. THE POD BAY DOORS SLIDE OPEN TO THE NORTH.",
+      "action": "UNLOCK NORTH 6 TO 7,REMOVE KEYCARD,SCORE 50"
+    },
+    {
+      "command": "LAUNCH POD",
+      "condition": "HAS HELMET,AT 7",
+      "message": "YOU STRAP IN AND SEAL YOUR HELMET. THE CRADLE LETS GO.",
+      "action": "SCORE 100,WINXXX"
+    },
+    {
+      "command": "LAUNCH POD",
+      "condition": "AT 7",
+      "message": "THE POD REFUSES TO SEAL. A VOICE SAYS 'NO HELMET DETECTED.'",
+      "action": ""
+    }
+  ],
+  "scenes": {}
+}

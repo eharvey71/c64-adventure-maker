@@ -1,0 +1,94 @@
+/* The front page. Colours are the editor's (web/editor/editor.css). */
+:root {
+  color-scheme: dark;
+  --bg-dark: #1c1c1e;
+  --bg-mid: #242428;
+  --bg-light: #2a2a2e;
+  --fg: #d4d0c8;
+  --hint: #df932f;
+  --accent: #e9e5dc;
+  --teal: #4ec9b0;
+  --link: #1acde4;
+  --border: #7a7a85;
+  --line: #333338;
+  --hover: #3a3a40;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg-dark); color: var(--fg); }
+
+/* The five colour bars of an 8-bit start-up screen, as a thin rule. */
+.stripes { display: flex; height: 6px; }
+.stripes i { flex: 1; }
+.stripes i:nth-child(1) { background: #9f4e44; }
+.stripes i:nth-child(2) { background: #cb7e75; }
+.stripes i:nth-child(3) { background: #c9d487; }
+.stripes i:nth-child(4) { background: #5cab5e; }
+.stripes i:nth-child(5) { background: #887ecb; }
+
+.hero, main, footer { max-width: 68rem; margin: 0 auto; padding: 0 1.2rem; }
+.hero { padding-top: 2.2rem; padding-bottom: .6rem; }
+h1 { margin: 0 0 .4rem; font-size: clamp(1.7rem, 5vw, 2.5rem); color: var(--accent); letter-spacing: .01em; }
+.lead { margin: 0; max-width: 44rem; font-size: 1.1rem; }
+
+main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  padding-top: 1.4rem;
+  padding-bottom: 2rem;
+  align-items: start;
+}
+.card { background: var(--bg-mid); border: 1px solid var(--line); border-radius: 8px; padding: 1.2rem 1.3rem 1.3rem; }
+.card.launch { grid-column: 1 / -1; border-color: var(--teal); }
+.card h2 { margin: 0 0 .4rem; font-size: 1.3rem; color: var(--accent); }
+.card h3 { margin: 1.3rem 0 .2rem; font-size: 1rem; color: var(--accent); }
+.card p { margin: .3rem 0 .7rem; }
+.hint { color: var(--hint); font-size: .9rem; }
+.soon {
+  display: inline-block; margin-top: .4rem; padding: .3rem .7rem;
+  border: 1px dashed var(--border); border-radius: 4px; color: var(--hint);
+}
+
+a { color: var(--link); }
+a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; margin-top: .9rem; }
+.button {
+  display: inline-block; padding: .55rem 1.1rem;
+  background: var(--bg-light); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 5px;
+  text-decoration: none; font-weight: 600;
+}
+.button:hover { background: var(--hover); color: #e8a050; }
+.button.primary { border-color: var(--teal); background: #1f3b37; color: #eafffa; }
+.button.primary:hover { background: #26504a; color: #fff; }
+
+.samples { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .8rem;
+           grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.samples li { background: var(--bg-dark); border: 1px solid var(--line); border-radius: 6px;
+              padding: .9rem 1rem 1rem; display: flex; flex-direction: column; }
+.samples li.quiet { color: var(--hint); grid-column: 1 / -1; }
+.samples h4 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+.samples .size { margin: .1rem 0 .4rem; font-size: .85rem; color: var(--hint); }
+.samples .blurb { margin: 0 0 .9rem; font-size: .95rem; flex: 1; }
+.samples .button { align-self: flex-start; padding: .4rem .9rem; }
+
+.steps { margin: .4rem 0 .8rem; padding-left: 1.3rem; }
+.steps li { margin: .45rem 0; }
+.steps code { display: block; width: fit-content; max-width: 100%; margin-top: .25rem; }
+code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em;
+  background: #101014; border: 1px solid var(--line); border-radius: 3px;
+  padding: .08rem .35rem; overflow-wrap: anywhere;
+}
+
+footer { padding-bottom: 2.5rem; font-size: .9rem; color: #a8a49c; }
+footer p { margin: 0; border-top: 1px solid var(--line); padding-top: 1rem; }
+
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 1.4rem; }
+}

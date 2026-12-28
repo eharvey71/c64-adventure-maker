@@ -1,82 +1,71 @@
 <!doctype html>
-<!--
-  Proof that the editor's builds run entirely in a browser.
-
-  Loads Pyodide and the editor's own Python files, then calls the same build
-  functions the desktop editor uses (build_text_disk, build_graphical_disk).
-  The one difference is the compiler: the page hands build_graphical_disk a
-  JavaScript function that runs StoryTllr's compiler built as WebAssembly.
-
-  The result is a pair of SHA-256 hashes in window.result, which
-  test_browser.cjs compares with the desktop editor's own disks. Pick a game
-  with ?game=file.json.
--->
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Browser Build Proof</title>
-<pre id="log"></pre>
-<script src="pyodide/pyodide.js"></script>
-<script src="compiler/compiler.js"></script>
-<script>
-const log = (m) => { document.getElementById("log").textContent += m + "\n"; console.log("[page] " + m); };
-async function bytes(url) { return new Uint8Array(await (await fetch(url)).arrayBuffer()); }
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C64 Adventure Maker</title>
+<meta name="description" content="Make text adventures with pictures for the Commodore 64. Design, test and build a ready-to-play disk in your browser.">
+<link rel="stylesheet" href="home/home.css">
+</head>
+<body>
+<div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<header class="hero">
+  <h1>C64 Adventure Maker</h1>
+  <p class="lead">Make text adventures with pictures for the Commodore 64. Design your game, play it as you go,
+    then build a disk that runs in an emulator or on the real machine.</p>
+</header>
 
-(async () => {
-  const t0 = performance.now();
-  const py = await loadPyodide({ indexURL: "pyodide/" });
-  log("pyodide " + py.version);
-  // the editor's own Python files, plus engine files and the game
-  for (const d of ["/repo/engine", "/repo/legacy"]) py.FS.mkdirTree(d);
-  for (const f of ["adventure_editor_v7.py", "c64build.py", "engine/font.png", "engine/stdlib.hjt",
-                   "engine/storytllr64.prg", "legacy/advplay-c64-current.bas"])
-    py.FS.writeFile("/repo/" + f, await bytes("repo/" + f));
-  const game = new URLSearchParams(location.search).get("game") || "example_castle.json";
-  py.FS.writeFile("/game.json", await bytes(game));
+<main>
+  <section class="card launch" aria-labelledby="launch-title">
+    <h2 id="launch-title">Open the editor</h2>
+    <p>It runs in this browser, on a computer, tablet or phone. There is nothing to install, and your game stays
+      on your device.</p>
+    <div class="actions">
+      <a id="continue" class="button primary" href="editor.html" hidden></a>
+      <a id="blank" class="button" href="editor.html?new=1">Start a blank adventure</a>
+    </div>
+    <h3>Or start from a sample</h3>
+    <p class="hint">Complete games you can play, pick apart and change.</p>
+    <ul id="samples" class="samples" aria-live="polite">
+      <li class="quiet">Loading the samples…</li>
+    </ul>
+  </section>
 
-  // The compiler for build_graphical_disk: one fresh WebAssembly instance,
-  // with its own in-memory file system. The project folder is copied in,
-  // compiled, and everything the compiler wrote is copied back.
-  const output = [];
-  log("files loaded; starting the compiler");
-  const C = await createCompiler({ print: (l) => output.push(l), printErr: (l) => output.push(l) });
-  const copyTree = (from, to, dir) => {
-    to.mkdirTree(dir);
-    for (const n of from.readdir(dir)) {
-      if (n === "." || n === "..") continue;
-      const p = dir + "/" + n;
-      if (from.isDir(from.stat(p).mode)) copyTree(from, to, p);
-      else to.writeFile(p, from.readFile(p));
-    }
-  };
-  globalThis.compileWithWasm = (projDir, script) => {
-    copyTree(py.FS, C.FS, projDir);
-    C.FS.chdir(projDir);
-    C.ccall("compile_game", "number", ["string", "string", "string"],
-            [script, "tmp.h", "advcartridge"]);
-    copyTree(C.FS, py.FS, projDir);
-    return output.join("\n");
-  };
+  <section class="card ai" aria-labelledby="ai-title">
+    <h2 id="ai-title">Let AI sketch one for you</h2>
+    <p>Describe an idea in a sentence or two and get a small starter adventure, with rooms, objects and a puzzle
+      or two, ready to open in the editor and make your own.</p>
+    <p class="soon">Not available yet. It is being set up.</p>
+  </section>
 
-  log("compiler ready; building");
-  // Both builds, through the editor's shared functions.
-  const out = py.runPython(`
-import hashlib, json, sys
-from pathlib import Path
-sys.path.insert(0, "/repo")
-import adventure_editor_v7 as ed
-from js import compileWithWasm
+  <section class="card desktop" aria-labelledby="desktop-title">
+    <h2 id="desktop-title">Get the desktop app</h2>
+    <p>The same editor as a program on your own computer. It opens and saves the same game files as the web
+      version, and can start your disk in the VICE emulator for you. Tested on macOS and Linux.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/eharvey71/c64-adventure-maker/archive/refs/heads/main.zip">Download (.zip)</a>
+      <a class="plain" href="https://github.com/eharvey71/c64-adventure-maker#readme">Full instructions on GitHub</a>
+    </div>
+    <h3>Setting it up</h3>
+    <ol class="steps">
+      <li>You need <strong>Python 3.8 or newer</strong> with Tkinter. To check, run this in a terminal; a small
+        window should open: <code>python3 -m tkinter</code></li>
+      <li>You need a <strong>C compiler</strong>, used once during setup. On a Mac:
+        <code>xcode-select --install</code></li>
+      <li>Unzip the download and open a terminal in that folder.</li>
+      <li>Run the one-time setup, which builds the game compiler: <code>sh tools/setup_compiler.sh</code></li>
+      <li>Start the editor: <code>python3 adventure_editor_v7.py</code></li>
+    </ol>
+    <p class="hint">Optional: install <a href="https://vice-emu.sourceforge.io/">VICE</a> to play your disks on
+      your computer. Mac: <code>brew install vice</code>. Debian or Ubuntu: <code>sudo apt install vice</code>.</p>
+  </section>
+</main>
 
-game = json.loads(Path("/game.json").read_text())
-engine = Path("/repo/engine")
-graphical = ed.build_graphical_disk(
-    game, "/proj", compileWithWasm, engine / "stdlib.hjt",
-    (engine / "storytllr64.prg").read_bytes(), font_png=engine / "font.png")
-text = ed.build_text_disk(
-    game, Path("/repo/legacy/advplay-c64-current.bas").read_text())["disk"]
-json.dumps({"graphical": hashlib.sha256(graphical).hexdigest(),
-            "text": hashlib.sha256(text).hexdigest()})
-`);
-  window.result = JSON.parse(out);
-  window.result.seconds = ((performance.now() - t0) / 1000).toFixed(1);
-  log(JSON.stringify(window.result));
-})().catch((e) => { window.result = { error: String(e) }; log("ERROR " + e); });
-</script>
+<footer>
+  <p>Free and open source (MIT). The graphical games run on the
+    <a href="https://github.com/MGProduction/StoryTllrC64">StoryTllrC64</a> engine by Marco Giorgini.
+    <a href="https://github.com/eharvey71/c64-adventure-maker">Source on GitHub</a>.</p>
+</footer>
+<script type="module" src="home/home.js"></script>
+</body>
+</html>

@@ -2,8 +2,9 @@
 
 ## Run the editor
 
-**In your browser:** open <https://c64-adventure-maker.web.app>. There is
-nothing to install; skip to "Build a tiny game". The steps below are the
+**In your browser:** open <https://c64-adventure-maker.web.app> and choose
+**Start a blank adventure**. There is nothing to install; skip to "Build a
+tiny game". The steps below are the
 same in both versions, and "In the web version" notes mark the few places
 where a button has a different name.
 

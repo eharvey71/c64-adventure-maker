@@ -7,6 +7,10 @@ import {
 } from "./python.js";
 
 const STORAGE_KEY = "c64-adventure-maker:game";
+// Set while the kept adventure is exactly as it was opened (a sample, a file,
+// a blank one): replacing it then loses nothing. Any edit clears it. The
+// front page (home/home.js) reads both keys.
+const UNTOUCHED_KEY = "c64-adventure-maker:untouched";
 const DIRECTIONS = ["N", "S", "E", "W"];
 
 const newGame = () => ({
@@ -99,8 +103,26 @@ function saveLocally() {
   }
 }
 
+function markUntouched(untouched) {
+  try {
+    if (untouched) localStorage.setItem(UNTOUCHED_KEY, "1");
+    else localStorage.removeItem(UNTOUCHED_KEY);
+  } catch { /* storage blocked: there is nothing kept to protect */ }
+}
+
+/** Is there an adventure kept in this browser that has been edited? */
+function keptWorkWouldBeLost() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) !== null
+        && localStorage.getItem(UNTOUCHED_KEY) !== "1";
+  } catch {
+    return false;
+  }
+}
+
 let saveTimer = null;
 function changed() {
+  markUntouched(false);
   refreshCapacity();
   $("saved-note").textContent = "Saving…";
   clearTimeout(saveTimer);
@@ -895,7 +917,43 @@ function loadGame(data, source) {
   mapPositions = {};
   renderAll();
   saveLocally();
+  markUntouched(true);
   showResult("info", `Opened ${source}.`);
+}
+
+/**
+ * The front page's links: editor.html?new=1 starts a blank adventure and
+ * editor.html?game=<id> opens the sample games/<id>.json. Edited work kept
+ * in this browser is never replaced without asking.
+ */
+async function openFromLink() {
+  const params = new URLSearchParams(location.search);
+  const sample = params.get("game");
+  if (sample === null && !params.has("new")) return;
+  // Drop the request from the address, so a reload carries on with the
+  // adventure instead of starting it over.
+  history.replaceState(null, "", location.pathname);
+  if (keptWorkWouldBeLost()) {
+    const title = game.settings.title || "your adventure";
+    if (!confirm(`Replace “${title}”, the adventure kept in this browser?\n\n`
+                 + "To keep it, choose Cancel, then Save it to a file first.")) {
+      showResult("info", `Kept “${title}”. Nothing was replaced.`);
+      return;
+    }
+  }
+  if (sample === null) {
+    loadGame(newGame(), "a new adventure");
+    return;
+  }
+  try {
+    if (!/^[a-z0-9_]+$/.test(sample)) throw new Error("there is no sample by that name");
+    const response = await fetch(`games/${sample}.json`);
+    if (!response.ok) throw new Error("there is no sample by that name");
+    const data = await response.json();
+    loadGame(data, `the sample ${data?.settings?.title || sample}`);
+  } catch (err) {
+    showResult("error", `Couldn't open that sample: ${err.message}.`);
+  }
 }
 
 function wireFiles() {
@@ -997,6 +1055,7 @@ function start() {
   selectedObject = objectIds()[0] ?? null;
   selectedScene = sceneIds()[0] ?? null;
   renderAll();
+  openFromLink();
   // Python loads in the background, so the first build doesn't wait for it.
   startPython((msg) => { $("python-status").textContent = msg; })
     .then(() => {

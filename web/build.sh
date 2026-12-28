@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds the in-browser proof into web/dist/:
+# Builds the web version into web/dist/ (the front page, the editor, the
+# build proof):
 #   - StoryTllr's compiler as WebAssembly (needs Emscripten's emcc)
 #   - Pyodide (from npm), the editor's Python files, engine files, the sample
 # Run tools/setup_compiler.sh first: it fetches and patches the compiler source.
@@ -50,8 +51,12 @@ cp "$REPO/engine/font.png" "$REPO/engine/stdlib.hjt" \
    "$REPO/engine/storytllr64.prg" "$DIST/repo/engine/"
 cp "$REPO/legacy/advplay-c64-current.bas" "$DIST/repo/legacy/"
 cp "$REPO/example_castle.json" "$DIST/"
-cp "$WEB/index.html" "$WEB/editor.html" "$DIST/"
-mkdir -p "$DIST/editor"
+cp "$WEB/index.html" "$WEB/editor.html" "$WEB/proof.html" "$DIST/"
+mkdir -p "$DIST/editor" "$DIST/home"
 cp "$WEB/editor/"*.js "$WEB/editor/"*.css "$DIST/editor/"
+cp "$WEB/home/"*.js "$WEB/home/"*.css "$DIST/home/"
+
+# The sample adventures the front page offers: games/<id>.json and a list.
+python3 "$WEB/samples.py" "$REPO/examples/index.json" "$DIST/games"
 
 echo "Built $DIST"

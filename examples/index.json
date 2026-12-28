@@ -1,0 +1,26 @@
+[
+  {
+    "id": "castle",
+    "file": "../example_castle.json",
+    "title": "The Haunted Castle",
+    "blurb": "Get past the gate, face the beast in the dungeon and bring the wizard his golden chalice. The largest sample: a good tour of what the editor can do."
+  },
+  {
+    "id": "lighthouse",
+    "file": "lighthouse.json",
+    "title": "The Lighthouse",
+    "blurb": "A storm is coming, the keeper is gone and a ship is drifting toward the rocks. Get the great lamp burning before it is too late."
+  },
+  {
+    "id": "station_zero",
+    "file": "station_zero.json",
+    "title": "Station Zero",
+    "blurb": "You wake from cryo-sleep on a silent space station. Restore the power, find a way into the pod bay and get home."
+  },
+  {
+    "id": "sun_king",
+    "file": "sun_king.json",
+    "title": "Tomb of the Sun King",
+    "blurb": "Light your torch, cross the pit and work out what the stone king wants. A short tomb crawl with a puzzle chain."
+  }
+]

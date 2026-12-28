@@ -19,7 +19,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
-  const file = path.join(DIST, url === "/" ? "index.html" : url);
+  const file = path.join(DIST, url === "/" ? "proof.html" : url);
   if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     res.writeHead(404); res.end(); return;
   }
@@ -48,7 +48,7 @@ async function main() {
     page.on("pageerror", (e) => console.error("page error:", e.message));
     page.on("console", (m) => stage((m.type() === "error" ? "console error: " : "") + m.text()));
     stage("loading the page");
-    await page.goto(`http://127.0.0.1:${port}/index.html?game=test_game.json`);
+    await page.goto(`http://127.0.0.1:${port}/proof.html?game=test_game.json`);
     await page.waitForFunction(() => window.result, null, { timeout: 180000 });
     const got = await page.evaluate(() => window.result);
     if (got.error) throw new Error("in the page: " + got.error);

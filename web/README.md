@@ -1,7 +1,14 @@
 # The web version
 
-Two pages, built into `web/dist/` by `build.sh`:
+Three pages, built into `web/dist/` by `build.sh`:
 
+- **`index.html`, the front page.** Where a visitor lands: open the editor
+  (carry on with the adventure kept in this browser, start a blank one, or
+  open a sample), and how to get the desktop app. The samples are
+  `examples/index.json`, laid out as `games/` by `samples.py`. Opening is
+  a plain link, `editor.html?new=1` or `editor.html?game=<id>`; the editor
+  asks before replacing an adventure that has been edited.
+  `test_home.cjs` drives it in Chromium.
 - **`editor.html`, the web editor.** It opens and saves the same `.json`
   files as the desktop editor and builds both disks with the same Python,
   so the disks are byte-identical. Work is kept in the browser as you go;
@@ -12,12 +19,12 @@ Two pages, built into `web/dist/` by `build.sh`:
   drives it in Chromium: open a game, build both disks and compare them
   with the desktop's, play it (text and room pictures), use the map, edit,
   reload, save.
-- **`index.html`, the build proof** described below.
+- **`proof.html`, the build proof** described below.
 
 **Online:** <https://c64-adventure-maker.web.app>. CI publishes the tested
 build from `main` to Firebase Hosting (project `c64-adventure-maker`,
-configured in `firebase.json`): the editor at the site's root and the
-build proof at `proof.html`. The page is public,
+configured in `firebase.json`): `web/dist` as it stands, with the front
+page at the site's root. The page is public,
 but it holds no game data: each person's game stays in their own browser.
 Files are served with `no-cache`, so a new version shows up on the next
 load. Publishing needs the repository secret
@@ -27,7 +34,7 @@ the Firebase Hosting Admin role).
 To try the editor locally after `bash web/build.sh`:
 
 ```bash
-python3 -m http.server -d web/dist 8000   # then open http://localhost:8000/editor.html
+python3 -m http.server -d web/dist 8000   # then open http://localhost:8000/
 ```
 
 # Browser build proof
@@ -37,7 +44,7 @@ server. This is a proof, not the web version: there is no editing UI yet.
 
 ## What it shows
 
-In headless Chromium, `index.html`:
+In headless Chromium, `proof.html`:
 
 1. loads **Pyodide** (Python compiled to WebAssembly) and the editor's own
    `adventure_editor_v7.py` and `c64build.py`, unchanged;
@@ -72,7 +79,7 @@ node web/test_browser.cjs path/to/game.json  # any game
 ```
 
 To look at it yourself, serve `web/dist/` with any static file server (for
-example `python3 -m http.server -d web/dist`) and open `index.html`; the
+example `python3 -m http.server -d web/dist`) and open `proof.html`; the
 page prints both disk hashes when it finishes.
 
 To check just the compiler, without a browser (it builds a Node version

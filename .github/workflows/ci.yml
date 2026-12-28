@@ -211,20 +211,20 @@ jobs:
         timeout-minutes: 5
         run: node web/test_editor.cjs
 
-      # The hosted site is the tested build: the editor at the root, the
-      # build proof beside it. Only main is published.
-      - name: Lay the build out as the hosted site
-        if: github.ref == 'refs/heads/main'
-        run: |
-          cp -R web/dist web/site
-          mv web/site/index.html web/site/proof.html
-          cp web/site/editor.html web/site/index.html
+      # The front page: the samples it offers, opening the editor blank or
+      # on a sample, and never replacing edited work without asking.
+      - name: The front page works end to end
+        timeout-minutes: 5
+        run: node web/test_home.cjs
 
+      # The hosted site is the tested build, as it stands: the front page
+      # at the root, the editor and the build proof beside it. Only main is
+      # published.
       - uses: actions/upload-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
           name: site
-          path: web/site
+          path: web/dist
           retention-days: 7
 
   # Publishes the web editor to Firebase Hosting (project

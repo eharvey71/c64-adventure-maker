@@ -1,0 +1,279 @@
+{
+  "settings": {
+    "title": "TOMB OF THE SUN KING",
+    "author": "C64 Adventure Maker",
+    "version": "1.0",
+    "startroom": 1,
+    "maxscore": 200,
+    "winmessage": "THE LID SLIDES BACK. GOLD BLAZES IN THE TORCHLIGHT. YOU HAVE FOUND THE SUN KING!"
+  },
+  "rooms": {
+    "1": {
+      "name": "DESERT CAMP",
+      "description": "YOUR TENT FLAPS IN THE HOT WIND. DUNES STRETCH TO THE HORIZON. THE TOMB ENTRANCE LIES NORTH.",
+      "exits": [
+        2,
+        0,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "2": {
+      "name": "TOMB ENTRANCE",
+      "description": "TWO STONE JACKALS GUARD A DARK DOORWAY TO THE NORTH. YOUR CAMP IS SOUTH.",
+      "exits": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "3": {
+      "name": "DARK PASSAGE",
+      "description": "IT IS PITCH BLACK. A COLD DRAUGHT BLOWS FROM THE NORTH, BUT YOU DARE NOT WALK ON BLIND. DAYLIGHT IS SOUTH.",
+      "exits": [
+        0,
+        2,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "4": {
+      "name": "HALL OF PILLARS",
+      "description": "PAINTED PILLARS RISE INTO SHADOW. DOORWAYS LEAD EAST AND WEST. A DEEP PIT CUTS THE FLOOR TO THE NORTH. THE PASSAGE IS SOUTH.",
+      "exits": [
+        0,
+        3,
+        5,
+        6
+      ],
+      "scene_id": null
+    },
+    "5": {
+      "name": "SCRIBE'S ROOM",
+      "description": "SHELVES OF CLAY TABLETS LINE THE WALLS. DUST LIES THICK ON EVERYTHING. THE HALL IS WEST.",
+      "exits": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "scene_id": null
+    },
+    "6": {
+      "name": "SACRED POOL",
+      "description": "A STILL POOL OF CLEAR WATER FILLS THIS CHAMBER. IT HAS NOT DRIED IN THREE THOUSAND YEARS. THE HALL IS EAST.",
+      "exits": [
+        0,
+        0,
+        4,
+        0
+      ],
+      "scene_id": null
+    },
+    "7": {
+      "name": "ANTECHAMBER",
+      "description": "A STONE STATUE OF THE SUN KING HOLDS OUT AN EMPTY BOWL. BEHIND IT, TO THE NORTH, IS A SEALED DOOR. THE PIT IS SOUTH.",
+      "exits": [
+        0,
+        4,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "8": {
+      "name": "BURIAL CHAMBER",
+      "description": "THE WALLS GLITTER WITH PAINTED STARS. A GREAT STONE SARCOPHAGUS FILLS THE ROOM. THE WAY BACK IS SOUTH.",
+      "exits": [
+        0,
+        7,
+        0,
+        0
+      ],
+      "scene_id": null
+    }
+  },
+  "objects": {
+    "TORCH": {
+      "name": "WOODEN TORCH",
+      "start_room": 1,
+      "description": "A WOODEN TORCH WRAPPED IN OILED RAGS.",
+      "properties": "TAKEABLE"
+    },
+    "FLINT": {
+      "name": "FLINT AND STEEL",
+      "start_room": 1,
+      "description": "A FLINT AND STEEL FOR STRIKING SPARKS.",
+      "properties": "TAKEABLE"
+    },
+    "ROPE": {
+      "name": "COIL OF ROPE",
+      "start_room": 2,
+      "description": "A LONG COIL OF STRONG ROPE WITH AN IRON HOOK.",
+      "properties": "TAKEABLE"
+    },
+    "JAR": {
+      "name": "CLAY JAR",
+      "start_room": 5,
+      "description": "A SMALL CLAY JAR. IT WOULD HOLD WATER.",
+      "properties": "TAKEABLE"
+    },
+    "TABLET": {
+      "name": "CLAY TABLET",
+      "start_room": 5,
+      "description": "ONE TABLET STANDS APART, COVERED IN NEAT SYMBOLS.",
+      "properties": "FIXED"
+    },
+    "PIT": {
+      "name": "DEEP PIT",
+      "start_room": 4,
+      "description": "A PIT TOO WIDE TO JUMP. A STONE RING IS SET IN THE FAR WALL.",
+      "properties": "FIXED"
+    },
+    "POOL": {
+      "name": "SACRED POOL",
+      "start_room": 6,
+      "description": "THE WATER IS COLD AND PERFECTLY CLEAR.",
+      "properties": "FIXED"
+    },
+    "STATUE": {
+      "name": "STONE STATUE",
+      "start_room": 7,
+      "description": "THE SUN KING, CARVED IN BLACK STONE. HIS BOWL IS DRY AND STAINED.",
+      "properties": "FIXED"
+    },
+    "SARCOPHAGUS": {
+      "name": "STONE SARCOPHAGUS",
+      "start_room": 8,
+      "description": "A HUGE SARCOPHAGUS CARVED WITH THE FACE OF THE SUN KING.",
+      "properties": "FIXED"
+    }
+  },
+  "vocabulary": {
+    "NORTH": [
+      "N"
+    ],
+    "SOUTH": [
+      "S"
+    ],
+    "EAST": [
+      "E"
+    ],
+    "WEST": [
+      "W"
+    ],
+    "LOOK": [
+      "L"
+    ],
+    "TAKE": [
+      "GET",
+      "GRAB"
+    ],
+    "DROP": [
+      "LEAVE"
+    ],
+    "EXAMINE": [
+      "X",
+      "INSPECT",
+      "SEARCH"
+    ],
+    "INVENTORY": [
+      "I",
+      "INV"
+    ],
+    "USE": [
+      "WITH"
+    ],
+    "READ": [
+      "STUDY"
+    ],
+    "LIGHT": [
+      "IGNITE"
+    ],
+    "FILL": [
+      "DIP"
+    ],
+    "POUR": [
+      "EMPTY"
+    ],
+    "OPEN": [
+      "LIFT"
+    ]
+  },
+  "messages": {
+    "TABLET_TEXT": "YOU PUZZLE OUT THE SYMBOLS 'THE SUN KING THIRSTS. GIVE HIM WATER FROM THE SACRED POOL AND HE WILL OPEN THE WAY.'"
+  },
+  "responses": [
+    {
+      "command": "LIGHT TORCH",
+      "condition": "HAS TORCH,HAS FLINT,NOT FLAG.LIT",
+      "message": "SPARKS CATCH THE OILED RAGS. THE TORCH FLARES TO LIFE. NOW YOU CAN SEE THE WAY ON.",
+      "action": "SET FLAG.LIT,UNLOCK NORTH 3 TO 4,SCORE 30"
+    },
+    {
+      "command": "LIGHT TORCH",
+      "condition": "FLAG.LIT",
+      "message": "THE TORCH IS ALREADY BURNING.",
+      "action": ""
+    },
+    {
+      "command": "LIGHT TORCH",
+      "condition": "HAS TORCH",
+      "message": "YOU HAVE NOTHING TO LIGHT IT WITH.",
+      "action": ""
+    },
+    {
+      "command": "USE ROPE PIT",
+      "condition": "HAS ROPE,AT 4",
+      "message": "YOU THROW THE HOOK. IT CATCHES THE STONE RING. YOU CAN SWING ACROSS TO THE NORTH.",
+      "action": "UNLOCK NORTH 4 TO 7,REMOVE ROPE,SCORE 40"
+    },
+    {
+      "command": "READ TABLET",
+      "condition": "AT 5",
+      "message": "",
+      "action": "MSG TABLET_TEXT"
+    },
+    {
+      "command": "FILL JAR",
+      "condition": "HAS JAR,AT 6,NOT FLAG.WATER",
+      "message": "YOU DIP THE JAR IN THE POOL. IT COMES UP FULL OF COLD WATER.",
+      "action": "SET FLAG.WATER,SCORE 20"
+    },
+    {
+      "command": "FILL JAR",
+      "condition": "FLAG.WATER",
+      "message": "THE JAR IS ALREADY FULL.",
+      "action": ""
+    },
+    {
+      "command": "USE JAR STATUE",
+      "condition": "HAS JAR,FLAG.WATER,AT 7",
+      "message": "YOU POUR WATER INTO THE BOWL. STONE GRINDS ON STONE AND THE DOOR SINKS INTO THE FLOOR.",
+      "action": "UNLOCK NORTH 7 TO 8,REMOVE JAR,SCORE 40"
+    },
+    {
+      "command": "POUR JAR",
+      "condition": "HAS JAR,FLAG.WATER,AT 7",
+      "message": "YOU POUR WATER INTO THE BOWL. STONE GRINDS ON STONE AND THE DOOR SINKS INTO THE FLOOR.",
+      "action": "UNLOCK NORTH 7 TO 8,REMOVE JAR,SCORE 40"
+    },
+    {
+      "command": "POUR JAR",
+      "condition": "HAS JAR,AT 7",
+      "message": "THE JAR IS EMPTY.",
+      "action": ""
+    },
+    {
+      "command": "OPEN SARCOPHAGUS",
+      "condition": "AT 8",
+      "message": "YOU HEAVE AT THE STONE LID WITH ALL YOUR STRENGTH.",
+      "action": "SCORE 70,WINXXX"
+    }
+  ],
+  "scenes": {}
+}

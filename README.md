@@ -41,8 +41,9 @@ Marco Giorgini (MIT license) — see `engine/ATTRIBUTION.md`.
 
 ## The web version
 
-Open **<https://c64-adventure-maker.web.app>** and start editing. It has
-every screen the desktop app has — Map, Rooms, Scenes, Objects,
+Open **<https://c64-adventure-maker.web.app>**. The front page lets you
+carry on with your adventure, start a blank one, or open one of the sample
+adventures. The editor has every screen the desktop app has — Map, Rooms, Scenes, Objects,
 Vocabulary, Messages, Responses and Player — and two build buttons:
 
 - **Build text disk** and **Build graphical disk** each download a
@@ -89,7 +90,7 @@ python3 adventure_editor_v7.py
 ```
 
 Open `example_castle.json` (File → Open) to explore a complete sample
-game, or start fresh. When you're ready:
+game, or one of the others in `examples/`, or start fresh. When you're ready:
 
 **File → Export & Build C64 Disk (graphical)...** — or **(text only)...**
 for the original BASIC text player.
@@ -114,6 +115,7 @@ adventure_editor_v7.py    the editor (desktop app; its logic also runs
                           the web version)
 c64build.py               BASIC tokeniser and .d64 writer, in Python
 example_castle.json       sample game
+examples/                 more sample games, and the list of them all
 web/                      the web version: pages, build and browser tests
 firebase.json             where the web version is hosted
 engine/                   bundled StoryTllrC64 runtime files

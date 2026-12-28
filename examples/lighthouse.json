@@ -1,0 +1,250 @@
+{
+  "settings": {
+    "title": "THE LIGHTHOUSE",
+    "author": "C64 Adventure Maker",
+    "version": "1.0",
+    "startroom": 1,
+    "maxscore": 200,
+    "winmessage": "THE BEAM SWEEPS THE SEA. THE SHIP TURNS AWAY FROM THE ROCKS. YOU SAVED THEM ALL!"
+  },
+  "rooms": {
+    "1": {
+      "name": "ROCKY BEACH",
+      "description": "WAVES CRASH ON THE ROCKS AS A STORM ROLLS IN. A PATH CLIMBS NORTH TO THE LIGHTHOUSE. A BOATHOUSE STANDS TO THE EAST.",
+      "exits": [
+        2,
+        0,
+        3,
+        0
+      ],
+      "scene_id": null
+    },
+    "2": {
+      "name": "LIGHTHOUSE DOOR",
+      "description": "THE LIGHTHOUSE TOWERS ABOVE YOU, ITS LAMP DARK. THE WAY IN IS NORTH, THROUGH A HEAVY OAK DOOR. THE BEACH IS SOUTH.",
+      "exits": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "3": {
+      "name": "BOATHOUSE",
+      "description": "A DAMP SHED THAT SMELLS OF TAR. OLD NETS HANG FROM THE RAFTERS. THE BEACH IS WEST.",
+      "exits": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "scene_id": null
+    },
+    "4": {
+      "name": "GROUND FLOOR",
+      "description": "A ROUND STONE ROOM. A SPIRAL STAIR WINDS UP TO THE NORTH. THE KEEPER'S QUARTERS ARE EAST. THE DOOR OUT IS SOUTH.",
+      "exits": [
+        5,
+        2,
+        6,
+        0
+      ],
+      "scene_id": null
+    },
+    "5": {
+      "name": "WATCH ROOM",
+      "description": "HALFWAY UP THE TOWER. RAIN LASHES A SMALL WINDOW. A LADDER LEADS UP NORTH TO THE LAMP ROOM. THE STAIR GOES DOWN SOUTH.",
+      "exits": [
+        0,
+        4,
+        0,
+        0
+      ],
+      "scene_id": null
+    },
+    "6": {
+      "name": "KEEPER'S QUARTERS",
+      "description": "A NARROW BED AND A COLD STOVE. NOBODY HAS BEEN HERE FOR DAYS. THE GROUND FLOOR IS WEST.",
+      "exits": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "scene_id": null
+    },
+    "7": {
+      "name": "LAMP ROOM",
+      "description": "GLASS WALLS LOOK OUT OVER A BLACK SEA. FAR OUT, A SHIP'S LIGHTS DRIFT TOWARD THE ROCKS. THE LADDER GOES DOWN SOUTH.",
+      "exits": [
+        0,
+        5,
+        0,
+        0
+      ],
+      "scene_id": null
+    }
+  },
+  "objects": {
+    "KEY": {
+      "name": "IRON KEY",
+      "start_room": 3,
+      "description": "A HEAVY IRON KEY ON A LOOP OF TARRED STRING.",
+      "properties": "TAKEABLE"
+    },
+    "GREASE": {
+      "name": "TIN OF GREASE",
+      "start_room": 3,
+      "description": "A TIN OF THICK BLACK GREASE FOR BOAT FITTINGS.",
+      "properties": "TAKEABLE"
+    },
+    "OIL": {
+      "name": "CAN OF LAMP OIL",
+      "start_room": 4,
+      "description": "A FULL CAN OF LAMP OIL. IT SLOSHES WHEN YOU SHAKE IT.",
+      "properties": "TAKEABLE"
+    },
+    "MATCHES": {
+      "name": "BOX OF MATCHES",
+      "start_room": 6,
+      "description": "A BOX OF MATCHES, STILL DRY.",
+      "properties": "TAKEABLE"
+    },
+    "DOOR": {
+      "name": "OAK DOOR",
+      "start_room": 2,
+      "description": "A HEAVY OAK DOOR WITH AN IRON LOCK. IT WILL NOT BUDGE.",
+      "properties": "FIXED"
+    },
+    "HATCH": {
+      "name": "RUSTED HATCH",
+      "start_room": 5,
+      "description": "AN IRON HATCH AT THE TOP OF THE LADDER. ITS HINGES ARE RUSTED SOLID.",
+      "properties": "FIXED"
+    },
+    "LOGBOOK": {
+      "name": "KEEPER'S LOGBOOK",
+      "start_room": 6,
+      "description": "A LEATHER LOGBOOK LYING OPEN ON THE BED.",
+      "properties": "FIXED"
+    },
+    "LAMP": {
+      "name": "GREAT LAMP",
+      "start_room": 7,
+      "description": "A HUGE BRASS LAMP BEHIND A GLASS LENS. ITS RESERVOIR HAS A FILLER CAP.",
+      "properties": "FIXED"
+    }
+  },
+  "vocabulary": {
+    "NORTH": [
+      "N"
+    ],
+    "SOUTH": [
+      "S"
+    ],
+    "EAST": [
+      "E"
+    ],
+    "WEST": [
+      "W"
+    ],
+    "LOOK": [
+      "L"
+    ],
+    "TAKE": [
+      "GET",
+      "GRAB"
+    ],
+    "DROP": [
+      "LEAVE"
+    ],
+    "EXAMINE": [
+      "X",
+      "INSPECT",
+      "SEARCH"
+    ],
+    "INVENTORY": [
+      "I",
+      "INV"
+    ],
+    "USE": [
+      "WITH"
+    ],
+    "READ": [
+      "STUDY"
+    ],
+    "LIGHT": [
+      "IGNITE"
+    ],
+    "FILL": [
+      "REFILL"
+    ]
+  },
+  "messages": {
+    "LOG_ENTRY": "THE LAST ENTRY READS 'STORM COMING. THE SUPPLY SHIP IS DUE TONIGHT. THE LAMP IS OUT OF OIL AND THE HATCH HAS RUSTED SHUT. I AM GOING FOR HELP.'"
+  },
+  "responses": [
+    {
+      "command": "USE KEY DOOR",
+      "condition": "HAS KEY,AT 2",
+      "message": "THE KEY TURNS WITH A CLUNK. THE OAK DOOR SWINGS OPEN TO THE NORTH.",
+      "action": "UNLOCK NORTH 2 TO 4,REMOVE KEY,SCORE 20"
+    },
+    {
+      "command": "READ LOGBOOK",
+      "condition": "AT 6",
+      "message": "",
+      "action": "MSG LOG_ENTRY"
+    },
+    {
+      "command": "USE GREASE HATCH",
+      "condition": "HAS GREASE,AT 5",
+      "message": "YOU WORK GREASE INTO THE HINGES. THE HATCH CREAKS OPEN. THE WAY NORTH IS CLEAR.",
+      "action": "UNLOCK NORTH 5 TO 7,REMOVE GREASE,SCORE 30"
+    },
+    {
+      "command": "EXAMINE LAMP",
+      "condition": "AT 7,NOT FLAG.LAMP_FULL",
+      "message": "THE GREAT LAMP IS DARK. ITS RESERVOIR IS BONE DRY.",
+      "action": ""
+    },
+    {
+      "command": "EXAMINE LAMP",
+      "condition": "AT 7,FLAG.LAMP_FULL",
+      "message": "THE RESERVOIR IS FULL OF OIL. THE WICK IS READY TO LIGHT.",
+      "action": ""
+    },
+    {
+      "command": "USE OIL LAMP",
+      "condition": "HAS OIL,AT 7",
+      "message": "YOU POUR THE OIL INTO THE RESERVOIR UNTIL IT IS FULL.",
+      "action": "SET FLAG.LAMP_FULL,REMOVE OIL,SCORE 50"
+    },
+    {
+      "command": "FILL LAMP",
+      "condition": "HAS OIL,AT 7",
+      "message": "YOU POUR THE OIL INTO THE RESERVOIR UNTIL IT IS FULL.",
+      "action": "SET FLAG.LAMP_FULL,REMOVE OIL,SCORE 50"
+    },
+    {
+      "command": "LIGHT LAMP",
+      "condition": "AT 7,NOT FLAG.LAMP_FULL",
+      "message": "THE WICK SPUTTERS AND DIES. THE LAMP NEEDS OIL.",
+      "action": ""
+    },
+    {
+      "command": "LIGHT LAMP",
+      "condition": "HAS MATCHES,AT 7,FLAG.LAMP_FULL",
+      "message": "YOU STRIKE A MATCH. THE GREAT LAMP ROARS INTO LIFE!",
+      "action": "SCORE 100,WINXXX"
+    },
+    {
+      "command": "LIGHT LAMP",
+      "condition": "AT 7,FLAG.LAMP_FULL",
+      "message": "YOU HAVE NOTHING TO LIGHT IT WITH.",
+      "action": ""
+    }
+  ],
+  "scenes": {}
+}
