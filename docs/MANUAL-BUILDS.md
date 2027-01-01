@@ -22,7 +22,12 @@ text-only runtime.
    cd <game>
    script_compiler <game>.hjt tmp.h advcartridge
    ```
-3. Build the disk (all destination names must be lowercase — c1541
+3. Fix the compiled game for the C64 player (see "The word-table
+   fix" below; the editor's own builds do this for you):
+   ```bash
+   python3 /path/to/adventure_editor_v7.py --fix-cartridge advcartridge
+   ```
+4. Build the disk (all destination names must be lowercase — c1541
    maps uppercase to the wrong PETSCII range):
    ```bash
    c1541 -format "<game>,66" d64 bin/<game>.d64
@@ -32,7 +37,22 @@ text-only runtime.
    c1541 -attach bin/<game>.d64 -write img/room01 room01
    # ... one -write per img/roomNN file
    ```
-4. Play: `x64sc bin/<game>.d64`
+5. Play: `x64sc bin/<game>.d64`
+
+### The word-table fix
+
+The C64 player (`storytllr64.prg`) has a fault in how it looks up typed
+words. If the compiled game's list of verbs, object words or room words
+happens to start at a memory address ending in `$FF`, the player stops
+reading the list partway, and every word after that point is unknown. In
+the Lighthouse sample that was `w`, `s`, `take`, `x` and `use`, while `n`
+and `e` still worked. Where the lists land depends on the game's text, so
+most games never meet it, and a small edit can bring it on or make it go
+away.
+
+`--fix-cartridge` moves an affected list by one byte. It changes nothing
+in a game that isn't affected, and it is safe to run twice. It needs no
+Tkinter. Skip it and the game may still work, by luck.
 
 ### Compiler patches are mandatory
 

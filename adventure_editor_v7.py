@@ -2125,6 +2125,33 @@ def settle_word_tables(cartridge):
             + CARTRIDGE_DIRECTORY.pack(*directory))
 
 
+def fix_cartridge_file(path):
+    """settle_word_tables on a compiled game file, in place. Says what it did.
+
+    For disks built by hand: the editor's own builds do this as they go.
+    """
+    path = Path(path)
+    before = path.read_bytes()
+    after = settle_word_tables(before)
+    if after == before:
+        return f"{path.name}: nothing to fix."
+    path.write_bytes(after)
+    moved = len(after) - len(before)
+    return (f"{path.name}: moved {moved} word table{'s' if moved > 1 else ''} "
+            f"the C64 player could not search.")
+
+
+def manual_build_steps(proj, slug):
+    """The Terminal commands that turn an exported project into a disk."""
+    import shlex
+    editor = shlex.quote(str(Path(__file__).resolve()))
+    return [f"cd {shlex.quote(str(proj))}",
+            f"script_compiler {slug}.hjt tmp.h advcartridge",
+            f"python3 {editor} --fix-cartridge advcartridge",
+            f"make_d64.sh {slug} <path to storytllr64.prg>",
+            f"x64sc bin/{slug}.d64"]
+
+
 def graphical_disk(game, proj, player):
     """The disk for a compiled project: player, font, game, room images.
 
@@ -4545,10 +4572,8 @@ class AdventureEditor:
                          "the project from StoryTllrC64/samples/accuse/ "
                          "before compiling.\n")
             note += ("\nBuild (in Terminal):\n"
-                     f"  cd {proj}\n"
-                     f"  script_compiler {slug}.hjt tmp.h advcartridge\n"
-                     f"  make_d64.sh {slug} <path to storytllr64.prg>\n"
-                     f"  x64sc bin/{slug}.d64")
+                     + "\n".join("  " + step
+                                 for step in manual_build_steps(proj, slug)))
             messagebox.showinfo("Success", note)
         except Exception as e:
             messagebox.showerror("Error", f"Failed to export: {e}")
@@ -4719,6 +4744,16 @@ class AdventureEditor:
 
 
 if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["--fix-cartridge"]:
+        # python3 adventure_editor_v7.py --fix-cartridge advcartridge
+        if len(sys.argv) != 3:
+            raise SystemExit("Usage: adventure_editor_v7.py --fix-cartridge <advcartridge>")
+        try:
+            print(fix_cartridge_file(sys.argv[2]))
+        except OSError as e:
+            raise SystemExit(f"Could not fix {sys.argv[2]}: {e}")
+        raise SystemExit(0)
     if tk is None:
         raise SystemExit(
             "The editor needs Tkinter, which this Python cannot import.\n"

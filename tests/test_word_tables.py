@@ -258,6 +258,63 @@ class TestSettling(unittest.TestCase):
             self.assertEqual(ed.settle_word_tables(other), other)
 
 
+class TestFixingByHand(unittest.TestCase):
+    """--fix-cartridge, for disks built outside the editor."""
+
+    def run_it(self, *args):
+        return subprocess.run([sys.executable, str(REPO / "adventure_editor_v7.py"), *args],
+                              capture_output=True, text=True, timeout=60)
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / "advcartridge"
+
+    def test_a_game_on_an_ff_address_is_fixed_in_place(self):
+        game = cartridge(0x1FD, MANY)
+        self.path.write_bytes(game)
+        done = self.run_it("--fix-cartridge", str(self.path))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("moved 1 word table the C64 player could not search", done.stdout)
+        self.assertEqual(self.path.read_bytes(), ed.settle_word_tables(game))
+        self.assertEqual(lost(self.path.read_bytes()), [])
+
+    def test_running_it_again_changes_nothing(self):
+        self.path.write_bytes(cartridge(0x1FD, MANY))
+        self.run_it("--fix-cartridge", str(self.path))
+        once = self.path.read_bytes()
+        done = self.run_it("--fix-cartridge", str(self.path))
+        self.assertIn("nothing to fix", done.stdout)
+        self.assertEqual(self.path.read_bytes(), once)
+
+    def test_a_game_that_needs_nothing_is_not_rewritten(self):
+        game = cartridge(0x200, MANY)
+        self.path.write_bytes(game)
+        done = self.run_it("--fix-cartridge", str(self.path))
+        self.assertEqual(done.returncode, 0)
+        self.assertIn("nothing to fix", done.stdout)
+        self.assertEqual(self.path.read_bytes(), game)
+
+    def test_a_missing_file_is_an_error_not_a_traceback(self):
+        done = self.run_it("--fix-cartridge", str(self.path))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("Could not fix", done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_no_file_named_shows_how_to_use_it(self):
+        done = self.run_it("--fix-cartridge")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("Usage", done.stderr)
+
+    def test_the_export_tells_you_to_run_it_between_compiling_and_the_disk(self):
+        steps = ed.manual_build_steps(Path("/tmp/my games/castle"), "castle")
+        kinds = [step.split()[0] for step in steps]
+        self.assertEqual(kinds, ["cd", "script_compiler", "python3", "make_d64.sh", "x64sc"])
+        self.assertIn("--fix-cartridge advcartridge", steps[2])
+        self.assertIn("adventure_editor_v7.py", steps[2])
+        self.assertEqual(steps[0], "cd '/tmp/my games/castle'")     # a folder with a space
+
+
 @unittest.skipUnless(COMPILER.exists(), "needs tools/script_compiler (sh tools/setup_compiler.sh)")
 class TestTheSamples(unittest.TestCase):
     """Every sample, compiled for real: what the C64 would find."""
