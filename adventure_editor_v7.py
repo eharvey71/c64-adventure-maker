@@ -2072,6 +2072,59 @@ def prepare_graphical_project(game, proj, stdlib_hjt, font_png=None, conv=None):
     return script
 
 
+# The compiled game file ("advcartridge"), as the C64 player reads it: a
+# load address, the length of the data, the data (one table after another),
+# then a directory of 38 two-byte numbers. Directory entries 5 to 36 say
+# where each table starts in the data.
+CARTRIDGE_LOAD_ADDRESS = 0x4000
+CARTRIDGE_DATA_ADDRESS = 0x4002        # the length word is loaded too
+CARTRIDGE_DIRECTORY = struct.Struct("<38H")
+CARTRIDGE_TABLES = range(5, 37)
+CARTRIDGE_WORD_TABLES = (10, 11, 13)   # verbs, object words, room words
+
+
+def settle_word_tables(cartridge):
+    """Move any word table the C64 player could not search, by one byte.
+
+    The player finds what was typed by walking a table of words. Its
+    machine code steps from one word to the next with the low byte of the
+    table's address in the Y register and an INY, so when that byte is $FF
+    the step wraps and it looks a page too low for the next word. If it
+    meets a zero there it takes the list to be over: in the Lighthouse
+    sample every verb past the first 255 bytes of the list (W, S, TAKE, X,
+    USE...) was an unknown word, while N and E still worked.
+
+    Where a table lands depends on the text before it, so few games meet
+    this. A table on such an address gets one spare byte put in front of
+    it, and the directory is moved along to match. Anything that does not
+    look like a compiled game is returned as it is.
+    """
+    head = struct.Struct("<HH")
+    if len(cartridge) < head.size:
+        return cartridge
+    load, length = head.unpack_from(cartridge)
+    end = head.size + length
+    if (load != CARTRIDGE_LOAD_ADDRESS
+            or len(cartridge) != end + CARTRIDGE_DIRECTORY.size):
+        return cartridge
+    data = bytearray(cartridge[head.size:end])
+    directory = list(CARTRIDGE_DIRECTORY.unpack_from(cartridge, end))
+    if any(directory[n] > len(data) for n in CARTRIDGE_TABLES):
+        return cartridge
+    for table in CARTRIDGE_WORD_TABLES:
+        start = directory[table]
+        if (CARTRIDGE_DATA_ADDRESS + start) & 0xFF != 0xFF:
+            continue
+        data.insert(start, 0)
+        for n in CARTRIDGE_TABLES:
+            if directory[n] >= start:
+                directory[n] += 1
+    if len(data) == length:
+        return cartridge
+    return (head.pack(load, len(data)) + bytes(data)
+            + CARTRIDGE_DIRECTORY.pack(*directory))
+
+
 def graphical_disk(game, proj, player):
     """The disk for a compiled project: player, font, game, room images.
 
@@ -2083,7 +2136,8 @@ def graphical_disk(game, proj, player):
     label = disk_label(game)
     files = [(label, player),
              ("font", (proj / "img" / "font").read_bytes()),
-             ("advcartridge", (proj / "advcartridge").read_bytes())]
+             ("advcartridge",
+              settle_word_tables((proj / "advcartridge").read_bytes()))]
     for f in sorted((proj / "img").glob("room*")):
         files.append((f.name, f.read_bytes()))
     image = c64build.D64(label, GRAPHICAL_DISK_ID)
