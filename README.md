@@ -50,7 +50,8 @@ Vocabulary, Messages, Responses and Player — and three buttons:
 
 - **Play on a C64** builds the graphical disk and runs it on a Commodore 64
   emulator in the page, with its pictures. Loading takes a little while;
-  press a key at the title screen, then type your commands.
+  press a key at the title screen, then type your commands. The panel's
+  **Text disk** button plays the text disk the same way.
 - **Build text disk** and **Build graphical disk** each download a
   finished `.d64`. The disks are byte-for-byte the same as the desktop
   app's, because the page runs the desktop's own Python code (and
@@ -62,8 +63,8 @@ Vocabulary, Messages, Responses and Player — and three buttons:
   file; **Open…** loads one. To move a game between devices, or between
   the web and desktop versions, Save on one and Open on the other.
 - What it doesn't do: launch VICE for you (open the downloaded `.d64` in
-  VICE yourself), play the text disk in the page, or the desktop's manual
-  exports (`.adv`, StoryTllr project).
+  VICE yourself), or the desktop's manual exports (`.adv`, StoryTllr
+  project).
 
 How it's built, tested and published: [web/README.md](web/README.md).
 

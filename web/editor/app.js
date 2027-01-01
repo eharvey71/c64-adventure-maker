@@ -1035,18 +1035,21 @@ function showResult(kind, message, notes = []) {
 function wireBuilds() {
   const buttons = [$("build-text"), $("build-graphical"), $("play-c64")];
   // `deliver` takes the built disk's bytes and returns what to tell the user.
+  // Resolves to "" or, if the disk couldn't be built, to why in one line.
   const run = async (label, build, deliver) => {
     buttons.forEach((b) => { b.disabled = true; });
     showResult("info", `Building the ${label} disk…`);
+    const failed = (why) => {
+      showResult("error", `The ${label} disk couldn't be built.`, [why]);
+      return `The ${label} disk couldn't be built: ${why.split("\n")[0]}`;
+    };
     try {
       const result = await build(game);
-      if (!result.ok) {
-        showResult("error", `The ${label} disk couldn't be built.`, [result.error]);
-        return;
-      }
+      if (!result.ok) return failed(result.error);
       showResult("ok", deliver(result.disk), result.notes);
+      return "";
     } catch (err) {
-      showResult("error", `The ${label} disk couldn't be built.`, [String(err.message || err)]);
+      return failed(String(err.message || err));
     } finally {
       buttons.forEach((b) => { b.disabled = false; });
     }
@@ -1059,11 +1062,13 @@ function wireBuilds() {
     run("text", buildText, save("text", `${slugify(game.settings.title)}-text.d64`)));
   $("build-graphical").addEventListener("click", () =>
     run("graphical", buildGraphical, save("graphical", `${slugify(game.settings.title)}.d64`)));
-  $("play-c64").addEventListener("click", () =>
-    run("graphical", buildGraphical, (disk) => {
-      playOnC64(disk, game.settings.title);
-      return "The graphical disk was built and is playing on a C64.";
-    }));
+  // Play on a C64 starts with the graphical disk; the panel can switch.
+  const play = (kind) =>
+    run(kind, kind === "text" ? buildText : buildGraphical, (disk) => {
+      playOnC64({ disk, kind, title: game.settings.title, switchTo: play });
+      return `The ${kind} disk was built and is playing on a C64.`;
+    });
+  $("play-c64").addEventListener("click", () => play("graphical"));
 }
 
 // ----------------------------------------------------------------- start --

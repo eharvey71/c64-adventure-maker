@@ -47,7 +47,8 @@ python3 -m http.server -d web/dist 8000   # then open http://localhost:8000/
 ## The C64 in the page
 
 **Play on a C64** builds the graphical disk and hands it to a Commodore 64
-emulator shown in a panel. The emulator is
+emulator shown in a panel; the panel's **Text disk** button builds and
+plays the text disk instead. The emulator is
 [vc64web](https://github.com/vc64web/virtualc64web) (VirtualC64 built for
 browsers, GPL-3.0). It is a separate program: it lives in `emulator/` on
 the site, runs in a frame, and gets the disk as a message. None of it is
@@ -75,12 +76,15 @@ drive ROM (as VICE ships them, checked against known checksums), and
   `firebase.json` tells browsers that only this site's pages may frame it.
 - **How a disk is played.** `editor/emulator.js` opens the panel and sends
   the ROMs and the disk. `host.js` installs the ROMs, inserts the disk,
-  types `LOAD"*",8,1` and `RUN`, and reports each stage; the drive runs at
-  full speed while it loads.
-- `test_emulator.cjs` plays the lighthouse in Chromium: it reads the room
-  number from the C64's memory while it walks east and back, and checks
-  that scripts in the address, scripts sent as messages and messages from
-  another site all do nothing.
+  types `LOAD"*",8,1` and `RUN`, and reports each stage. For the text disk
+  it also answers the BASIC player's "adventure file to load" with `game`.
+  The C64 runs as fast as the computer allows until the game is up, then
+  at its real speed.
+- `test_emulator.cjs` plays the lighthouse in Chromium from both disks,
+  walking east and back: it reads the room number (graphical) and the
+  screen (text) from the C64's memory. It also checks that scripts in the
+  address, scripts sent as messages and messages from another site all do
+  nothing.
 
 # Browser build proof
 

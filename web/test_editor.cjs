@@ -80,6 +80,25 @@ async function main() {
     await page.waitForSelector('body[data-python="ready"]', { timeout: 180000 });
     check(await page.locator("#room-list li").count() === 1, "a fresh editor starts with one room");
 
+    // Loading text sits in the middle of the top bar and takes only the room
+    // left over: however long it is, the buttons either side stay put.
+    const places = () => page.evaluate(() => ["file-save", "python-status", "build-text", "play-c64"].map((id) => {
+      const box = document.getElementById(id).getBoundingClientRect();
+      return { left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top) };
+    }));
+    const setStatus = (text) => page.evaluate((t) => {
+      document.getElementById("python-status").textContent = t;
+    }, text);
+    const quiet = await places();
+    await setStatus("Loading the editor's code… ".repeat(12));
+    const loading = await places();
+    await setStatus("");
+    const same = (a, b) => a.left === b.left && a.top === b.top;
+    check(same(quiet[0], loading[0]) && same(quiet[2], loading[2]) && same(quiet[3], loading[3]),
+          "loading text in the top bar does not move the buttons", JSON.stringify({ quiet, loading }));
+    check(loading[1].left >= loading[0].right && loading[1].right <= loading[2].left,
+          "it sits between the file buttons and the build buttons", JSON.stringify(loading));
+
     stage("opening the game file");
     await page.setInputFiles("#file-input", game);
     await settled(page.waitForFunction(

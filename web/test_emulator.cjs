@@ -1,6 +1,7 @@
 // Checks the editor's "Play on a C64" panel in a real browser: the lighthouse
-// is built, handed to the emulator, and played on the C64 itself; then that
-// the emulator takes orders from nobody but this site's own pages.
+// is built, handed to the emulator, and played on the C64 itself, from the
+// graphical disk and then the text disk; then that the emulator takes orders
+// from nobody but this site's own pages.
 //
 //   bash web/build.sh && node web/test_emulator.cjs
 const fs = require("fs");
@@ -111,10 +112,61 @@ async function playTheLighthouse(page, base) {
   check(await frame.evaluate(() => window.pwned) === undefined,
         "the emulator will not run a script sent to it as text");
 
+  await playTheTextDisk(page);
+
   await page.click("#c64-close");
   check(await page.locator("#c64-dialog[open]").count() === 0
         && await page.locator("#c64-screen iframe").count() === 0,
         "Close ends the C64");
+}
+
+// The panel's switch: the text disk is built and takes the graphical one's
+// place. Its screen is plain text, so the test reads it from the C64's memory.
+async function playTheTextDisk(page) {
+  const old = emulatorFrame(page);
+  await page.click("#c64-text");
+  const reached = await page.waitForSelector('#c64-dialog[data-kind="text"][data-state="game"]',
+                                             { timeout: 300000 }).then(() => true, () => false);
+  check(reached, "the switch builds the text disk and the C64 loads the adventure from it",
+        await page.textContent("#c64-status"));
+  if (!reached) return;
+  check(await page.getAttribute("#c64-text", "aria-pressed") === "true"
+        && await page.getAttribute("#c64-graphical", "aria-pressed") === "false"
+        && await page.locator("#c64-dialog[open]").count() === 1
+        && await page.locator("#c64-screen iframe").count() === 1
+        && old.isDetached(),
+        "the panel stays open, with one C64, and shows which disk is playing");
+  check((await page.textContent("#result")).includes("text disk was built"), "the editor says what it did");
+
+  const frame = emulatorFrame(page);
+  const screen = () => frame.evaluate(() => {
+    let text = "";
+    for (let at = 0; at < 1000; at++) {
+      const code = wasm_peek(0x0400 + at) & 0x7f;
+      text += code >= 1 && code <= 26 ? String.fromCharCode(64 + code)
+        : code >= 32 && code <= 63 ? String.fromCharCode(code) : " ";
+    }
+    return text.replace(/ +/g, " ");
+  });
+  // `after`: text that must come first, so an older line is not taken for the answer.
+  const shows = async (want, what, after = "") => {
+    const found = (seen) => {
+      const from = after ? seen.lastIndexOf(after) : 0;
+      return from >= 0 && seen.includes(want, from);
+    };
+    let seen = "";
+    for (let tries = 0; tries < 90 && !found(seen); tries++) {
+      if (tries) await page.waitForTimeout(1000);
+      seen = await screen();
+    }
+    check(found(seen), what, seen.slice(-200));
+  };
+  await shows("ROCKY BEACH WAVES CRASH", "the text game starts on the Rocky Beach");
+  await page.click("#c64-screen iframe");
+  await type(page, "e\n");
+  await shows("BOATHOUSE A DAMP SHED", "typing E walks east there too", ">E");
+  await type(page, "w\n");
+  await shows("ROCKY BEACH WAVES CRASH", "and W walks back west", ">W");
 }
 
 async function addressIsIgnored(page, base) {
