@@ -46,8 +46,11 @@ carry on with your adventure, start a blank one, open one of the sample
 adventures, or have AI sketch a starter adventure from an idea (when the
 site's owner has switched that on; see [functions/README.md](functions/README.md)).
 The editor has every screen the desktop app has — Map, Rooms, Scenes, Objects,
-Vocabulary, Messages, Responses and Player — and two build buttons:
+Vocabulary, Messages, Responses and Player — and three buttons:
 
+- **Play on a C64** builds the graphical disk and runs it on a Commodore 64
+  emulator in the page, with its pictures. Loading takes a little while;
+  press a key at the title screen, then type your commands.
 - **Build text disk** and **Build graphical disk** each download a
   finished `.d64`. The disks are byte-for-byte the same as the desktop
   app's, because the page runs the desktop's own Python code (and
@@ -59,8 +62,8 @@ Vocabulary, Messages, Responses and Player — and two build buttons:
   file; **Open…** loads one. To move a game between devices, or between
   the web and desktop versions, Save on one and Open on the other.
 - What it doesn't do: launch VICE for you (open the downloaded `.d64` in
-  VICE yourself), or the desktop's manual exports (`.adv`, StoryTllr
-  project).
+  VICE yourself), play the text disk in the page, or the desktop's manual
+  exports (`.adv`, StoryTllr project).
 
 How it's built, tested and published: [web/README.md](web/README.md).
 
@@ -150,8 +153,9 @@ enforces the 3.8 syntax floor, shellchecks `tools/*.sh`, and builds
 `script_compiler` from the pinned StoryTllrC64 commit on Linux and macOS.
 
 It also builds the web version and drives it in a real browser: both
-disks must match the desktop's byte for byte, and the Player, Map and
-Responses screens must match the desktop's output. When everything passes
+disks must match the desktop's byte for byte, the Player, Map and
+Responses screens must match the desktop's output, and a sample game is
+played on the emulated C64. When everything passes
 on `main`, CI publishes the web version. The AI option's function is
 tested with Claude replaced by a stand-in, so CI needs no key. See
 [web/README.md](web/README.md) to build and test it yourself.
@@ -167,3 +171,8 @@ MIT — see [LICENSE](LICENSE).
 
 Bundled engine files in `engine/` are MIT as well: StoryTllrC64
 © Marco Giorgini (`engine/ATTRIBUTION.md`).
+
+The hosted web version also serves two things that are not in this
+repository and not MIT: the vc64web emulator (GPL-3.0) and Commodore's
+C64 and 1541 ROMs, for **Play on a C64**. See
+[web/README.md](web/README.md#the-c64-in-the-page).

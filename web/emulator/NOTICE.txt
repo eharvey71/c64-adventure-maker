@@ -1,0 +1,34 @@
+The C64 in the "Play on a C64" panel
+====================================
+
+The emulator in this folder is vc64web, a build of the VirtualC64 emulator
+for web browsers, by the vc64web and VirtualC64 authors.
+
+  Licence:  GNU General Public License, version 3 (see LICENSE.txt here)
+  Source:   https://github.com/vc64web/virtualc64web
+  Built files, as used here:
+            https://github.com/vc64web/vc64web.github.io
+            revision e16fe4c9c9fc9475e2776f7ee2619c25816398d4
+
+It is a separate program from C64 Adventure Maker. The editor shows it in a
+frame and hands it a disk; nothing else is shared.
+
+Changes made to vc64web's files here
+------------------------------------
+Only index.html is changed, by web/emulator/patch_page.py in
+https://github.com/eharvey71/c64-adventure-maker :
+
+  - a content policy was added
+  - host.js (from C64 Adventure Maker, MIT licence) was added as a script
+  - the script that redirects older browsers to vc64web.github.io was removed
+  - the third-party visitor-statistics script was removed
+
+Left out: the offline cache (sw.js), the documentation, the example page and
+the ROM files vc64web ships.
+
+The ROMs
+--------
+roms.zip holds the Commodore 64 BASIC, KERNAL and character ROMs and the
+1541 disk drive ROM, copyright Commodore, as distributed with the VICE
+emulator (https://sourceforge.net/projects/vice-emu/). The games this site
+builds need the original KERNAL to run.

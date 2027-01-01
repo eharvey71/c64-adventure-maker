@@ -23,7 +23,8 @@ Three pages, built into `web/dist/` by `build.sh`:
   logic is the desktop's own code, run in the page. `test_editor.cjs`
   drives it in Chromium: open a game, build both disks and compare them
   with the desktop's, play it (text and room pictures), use the map, edit,
-  reload, save.
+  reload, save. **Play on a C64** runs the graphical disk on an emulated
+  C64 in the page: see "The C64 in the page" below.
 - **`proof.html`, the build proof** described below.
 
 **Online:** <https://c64-adventure-maker.web.app>. CI publishes the tested
@@ -42,6 +43,44 @@ To try the editor locally after `bash web/build.sh`:
 ```bash
 python3 -m http.server -d web/dist 8000   # then open http://localhost:8000/
 ```
+
+## The C64 in the page
+
+**Play on a C64** builds the graphical disk and hands it to a Commodore 64
+emulator shown in a panel. The emulator is
+[vc64web](https://github.com/vc64web/virtualc64web) (VirtualC64 built for
+browsers, GPL-3.0). It is a separate program: it lives in `emulator/` on
+the site, runs in a frame, and gets the disk as a message. None of it is
+kept in this repository. `tools/setup_emulator.sh` downloads it at a pinned
+revision, with the C64's BASIC, KERNAL and character ROMs and the 1541
+drive ROM (as VICE ships them, checked against known checksums), and
+`build.sh` puts them on the site with the emulator's licence and a notice
+(`emulator/NOTICE.txt`).
+
+- **Why the original ROMs.** StoryTllr's player jumps to fixed addresses
+  inside Commodore's KERNAL. With the free replacement ROMs vc64web ships,
+  the game stops at its loading screen. The ROMs are Commodore's, and
+  whoever hosts the site distributes them.
+- **What is changed in the emulator.** Only its page, by
+  `emulator/patch_page.py`: a content policy is added, our `host.js` is
+  added as the first script, and two scripts are removed (a redirect to
+  vc64web's own site for old browsers, and third-party visitor
+  statistics). Its offline cache (`sw.js`) is left out, so a new version
+  is never held back by an old cached one.
+- **It takes orders from this site only.** As shipped, vc64web accepts
+  settings, files and scripts to run from its page address and from any
+  page that sends it a message. `host.js` replaces the address with fixed
+  settings and drops messages from other sites; the content policy stops
+  the page running text as script and reaching other sites; and
+  `firebase.json` tells browsers that only this site's pages may frame it.
+- **How a disk is played.** `editor/emulator.js` opens the panel and sends
+  the ROMs and the disk. `host.js` installs the ROMs, inserts the disk,
+  types `LOAD"*",8,1` and `RUN`, and reports each stage; the drive runs at
+  full speed while it loads.
+- `test_emulator.cjs` plays the lighthouse in Chromium: it reads the room
+  number from the C64's memory while it walks east and back, and checks
+  that scripts in the address, scripts sent as messages and messages from
+  another site all do nothing.
 
 # Browser build proof
 
@@ -78,6 +117,7 @@ Needs Emscripten (`emcc`), Node, and the patched compiler source:
 
 ```bash
 sh tools/setup_compiler.sh        # once: fetches and patches the compiler
+sh tools/setup_emulator.sh        # once: fetches the C64 emulator and ROMs
 bash web/build.sh                 # builds web/dist/
 npm install --no-save playwright && npx playwright install chromium
 node web/test_browser.cjs                    # the sample castle
@@ -114,7 +154,8 @@ bash web/check_compiler.sh [game.json]
   Emscripten gives programs a 64 KB stack, StoryTllr's compiler overflows
   it, and the result was a silent hang.
 - **Download size.** Pyodide is about 14 MB on the first visit; browsers
-  cache it after that.
+  cache it after that. The emulator is about 7 MB more, fetched only when
+  Play on a C64 is used.
 - **Browsers.** Tested in Chromium only, not Safari or Firefox.
 - **One build per compiler instance.** The page creates a fresh compiler for
   each build. Several builds in one instance haven't been tested; the

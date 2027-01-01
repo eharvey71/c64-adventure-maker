@@ -19,6 +19,8 @@
   <div class="build-actions">
     <button type="button" id="build-text" class="primary">Build text disk</button>
     <button type="button" id="build-graphical" class="primary">Build graphical disk</button>
+    <button type="button" id="play-c64" class="primary"
+      title="Builds the graphical disk and runs it in a C64 emulator on this page">Play on a C64</button>
     <span id="python-status" class="hint" aria-live="polite"></span>
   </div>
 </header>
@@ -226,6 +228,17 @@
     </div>
   </section>
 </main>
+
+<dialog id="c64-dialog" class="c64-dialog" aria-labelledby="c64-title">
+  <header>
+    <h2 id="c64-title">On a C64</h2>
+    <button type="button" id="c64-close">Close</button>
+  </header>
+  <p id="c64-status" class="c64-status" role="status"></p>
+  <div id="c64-screen" class="c64-screen"></div>
+  <p class="c64-credit">The C64 is <a href="emulator/NOTICE.txt" target="_blank" rel="noopener">vc64web</a>,
+    a separate program under the GPL. Its keys follow the C64's layout: Backspace deletes, Enter sends.</p>
+</dialog>
 
 <script src="pyodide/pyodide.js"></script>
 <script src="compiler/compiler.js"></script>

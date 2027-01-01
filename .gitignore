@@ -27,4 +27,5 @@ web/dist/
 web/site/
 web/build/
 web/node_modules/
+web/emulator-src/
 web/package-lock.json

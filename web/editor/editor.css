@@ -311,3 +311,23 @@ h3 { font-size: .9rem; margin: 1rem 0 .4rem; color: var(--hint); font-weight: 60
   .build-actions { margin-left: 0; }
   .item-list { max-height: 35vh; }
 }
+
+/* -- the "Play on a C64" panel -- */
+.c64-dialog {
+  background: var(--bg-mid);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: .8rem 1rem;
+  /* as wide as fits while the whole screen stays in view */
+  width: min(96vw, 60rem, calc((100vh - 12rem) * 320 / 212));
+  min-width: 20rem;
+}
+.c64-dialog::backdrop { background: rgba(0, 0, 0, .75); }
+.c64-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.c64-dialog h2 { margin: 0; }
+.c64-status { margin: .5rem 0; color: var(--hint); font-size: .9rem; min-height: 1.3em; }
+.c64-status[data-kind="error"] { color: var(--error); }
+.c64-screen iframe { display: block; width: 100%; aspect-ratio: 320 / 212; border: 0; background: #000; }
+.c64-credit { margin: .5rem 0 0; font-size: .8rem; color: var(--border); }
+.c64-credit a { color: var(--accent); }

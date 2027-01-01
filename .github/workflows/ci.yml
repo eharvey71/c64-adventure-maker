@@ -152,6 +152,11 @@ jobs:
           "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
           "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
 
+      # The C64 for "Play on a C64": vc64web and the ROMs, at pinned
+      # revisions (neither is kept in this repository).
+      - name: Fetch the C64 emulator
+        run: sh tools/setup_emulator.sh
+
       - name: Build the browser version
         run: |
           source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
@@ -232,6 +237,12 @@ jobs:
       - name: The AI option's card works end to end
         timeout-minutes: 5
         run: node web/test_ai.cjs
+
+      # Play on a C64: the lighthouse is built, loaded and played on the
+      # emulated C64, and the emulator takes orders from this site only.
+      - name: A game plays on the C64 in the page
+        timeout-minutes: 10
+        run: node web/test_emulator.cjs
 
       # The hosted site is the tested build, as it stands: the front page
       # at the root, the editor and the build proof beside it. Only main is

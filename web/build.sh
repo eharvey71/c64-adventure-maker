@@ -56,6 +56,23 @@ mkdir -p "$DIST/editor" "$DIST/home"
 cp "$WEB/editor/"*.js "$WEB/editor/"*.css "$DIST/editor/"
 cp "$WEB/home/"*.js "$WEB/home/"*.css "$DIST/home/"
 
+# The C64 for the editor's "Play on a C64" panel: vc64web with its page
+# prepared for the job (see web/emulator/), and the ROMs it runs.
+# tools/setup_emulator.sh downloads both.
+EMU="$WEB/emulator-src"
+if [ ! -f "$EMU/vc64web/index.html" ] || [ ! -f "$EMU/roms/kernal-901227-03.bin" ]; then
+  echo "Emulator not found. Run: sh tools/setup_emulator.sh" >&2
+  exit 1
+fi
+rm -rf "$DIST/emulator"
+mkdir -p "$DIST/emulator"
+cp -R "$EMU/vc64web/css" "$EMU/vc64web/img" "$EMU/vc64web/js" "$EMU/vc64web/sounds" \
+      "$EMU/vc64web/manifest.json" "$EMU/vc64web/vc64.js" "$EMU/vc64web/vc64.wasm" \
+      "$DIST/emulator/"
+python3 -I "$WEB/emulator/patch_page.py" "$EMU/vc64web/index.html" "$DIST/emulator/index.html"
+cp "$WEB/emulator/host.js" "$WEB/emulator/NOTICE.txt" "$EMU/LICENSE.txt" "$DIST/emulator/"
+(cd "$EMU/roms" && rm -f "$DIST/emulator/roms.zip" && zip -q -X "$DIST/emulator/roms.zip" ./*.bin)
+
 # The sample adventures the front page offers: games/<id>.json and a list.
 python3 "$WEB/samples.py" "$REPO/examples/index.json" "$DIST/games"
 

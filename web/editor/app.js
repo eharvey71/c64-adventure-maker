@@ -5,6 +5,7 @@ import {
   startPython, buildText, buildGraphical, capacity, responsesReport, importScene, scenePreview,
   playerStart, playerCommand, playerPicture, mapData,
 } from "./python.js";
+import { playOnC64 } from "./emulator.js";
 
 const STORAGE_KEY = "c64-adventure-maker:game";
 // Set while the kept adventure is exactly as it was opened (a sample, a file,
@@ -1032,8 +1033,9 @@ function showResult(kind, message, notes = []) {
 }
 
 function wireBuilds() {
-  const buttons = [$("build-text"), $("build-graphical")];
-  const run = async (label, build, fileName) => {
+  const buttons = [$("build-text"), $("build-graphical"), $("play-c64")];
+  // `deliver` takes the built disk's bytes and returns what to tell the user.
+  const run = async (label, build, deliver) => {
     buttons.forEach((b) => { b.disabled = true; });
     showResult("info", `Building the ${label} disk…`);
     try {
@@ -1042,18 +1044,26 @@ function wireBuilds() {
         showResult("error", `The ${label} disk couldn't be built.`, [result.error]);
         return;
       }
-      download(fileName, result.disk, "application/octet-stream");
-      showResult("ok", `Your ${label} disk is ready: ${fileName}`, result.notes);
+      showResult("ok", deliver(result.disk), result.notes);
     } catch (err) {
       showResult("error", `The ${label} disk couldn't be built.`, [String(err.message || err)]);
     } finally {
       buttons.forEach((b) => { b.disabled = false; });
     }
   };
+  const save = (label, fileName) => (disk) => {
+    download(fileName, disk, "application/octet-stream");
+    return `Your ${label} disk is ready: ${fileName}`;
+  };
   $("build-text").addEventListener("click", () =>
-    run("text", buildText, `${slugify(game.settings.title)}-text.d64`));
+    run("text", buildText, save("text", `${slugify(game.settings.title)}-text.d64`)));
   $("build-graphical").addEventListener("click", () =>
-    run("graphical", buildGraphical, `${slugify(game.settings.title)}.d64`));
+    run("graphical", buildGraphical, save("graphical", `${slugify(game.settings.title)}.d64`)));
+  $("play-c64").addEventListener("click", () =>
+    run("graphical", buildGraphical, (disk) => {
+      playOnC64(disk, game.settings.title);
+      return "The graphical disk was built and is playing on a C64.";
+    }));
 }
 
 // ----------------------------------------------------------------- start --
