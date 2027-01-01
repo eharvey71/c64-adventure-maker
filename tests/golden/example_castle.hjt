@@ -57,6 +57,7 @@ scenery:bookcase
 normalobj:sword
 	name:RUSTY SWORD
 	desc:AN OLD SWORD WITH A DULL BLADE. STILL SHARP ENOUGH TO BE USEFUL.
+	syn:rusty,sword
 	startin:room1
 	verb:x
 		setvar:tmp,0
@@ -82,6 +83,7 @@ normalobj:sword
 normalobj:key
 	name:BRASS KEY
 	desc:A SMALL ORNATE KEY. IT LOOKS LIKE IT MIGHT FIT THE IRON GATE.
+	syn:brass,key
 	startin:room5
 	verb:x
 		setvar:tmp,0
@@ -104,12 +106,14 @@ normalobj:key
 sceneryobj:gate
 	name:IRON GATE
 	desc:A HEAVY GATE WITH A LARGE KEYHOLE. IT BLOCKS THE ENTRANCE TO THE CASTLE.
+	syn:gate,iron
 	startin:room2
 	verb:x
 		msg:THE GATE HAS A LARGE KEYHOLE AND LOOKS VERY HEAVY.
 sceneryobj:beast
 	name:FEARSOME BEAST
 	desc:A HUGE SNARLING CREATURE WITH RAZOR CLAWS AND GLOWING RED EYES. IT BLOCKS THE WAY SOUTH.
+	syn:beast,fearsome
 	startin:room7
 	verb:x
 		setvar:tmp,0
@@ -141,7 +145,7 @@ sceneryobj:beast
 normalobj:treasure
 	name:GOLDEN CHALICE
 	desc:A MAGNIFICENT GOLDEN CHALICE! IT'S ENCRUSTED WITH JEWELS.
-	syn:chalice,treasure
+	syn:chalice,golden,treasure
 	startin:room8
 	verb:x
 		setvar:tmp,0

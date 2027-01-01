@@ -27,17 +27,19 @@ text-only runtime.
    ```bash
    python3 /path/to/adventure_editor_v7.py --fix-cartridge advcartridge
    ```
-4. Build the disk (all destination names must be lowercase — c1541
-   maps uppercase to the wrong PETSCII range):
+4. Build the disk. The player goes on first, under the game's name.
+   All names on the disk must be lowercase (c1541 maps uppercase to the
+   wrong PETSCII range):
    ```bash
-   c1541 -format "<game>,66" d64 bin/<game>.d64
-   c1541 -attach bin/<game>.d64 -write engine/storytllr64.prg <game>
-   c1541 -attach bin/<game>.d64 -write img/font font
-   c1541 -attach bin/<game>.d64 -write advcartridge advcartridge
-   c1541 -attach bin/<game>.d64 -write img/room01 room01
-   # ... one -write per img/roomNN file
+   c1541 -format "<game>,66" d64 <game>.d64
+   c1541 -attach <game>.d64 -write /path/to/engine/storytllr64.prg <game>
+   c1541 -attach <game>.d64 -write img/font font
+   c1541 -attach <game>.d64 -write advcartridge advcartridge
+   for f in img/room*; do c1541 -attach <game>.d64 -write "$f" "$(basename "$f")"; done
    ```
-5. Play: `x64sc bin/<game>.d64`
+   The export's closing message lists these commands with your game's
+   name and the real paths filled in.
+5. Play: `x64sc <game>.d64`
 
 ### The word-table fix
 

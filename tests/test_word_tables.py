@@ -298,6 +298,14 @@ class TestFixingByHand(unittest.TestCase):
     def test_a_missing_file_is_an_error_not_a_traceback(self):
         done = self.run_it("--fix-cartridge", str(self.path))
         self.assertNotEqual(done.returncode, 0)
+        self.assertIn("There is no file named", done.stderr)
+        self.assertIn("only for a disk you build by hand", done.stderr)
+        self.assertIn("does it for you", done.stderr)
+        self.assertNotIn("Traceback", done.stderr)
+
+    def test_a_folder_is_an_error_not_a_traceback(self):
+        done = self.run_it("--fix-cartridge", self.tmp.name)
+        self.assertNotEqual(done.returncode, 0)
         self.assertIn("Could not fix", done.stderr)
         self.assertNotIn("Traceback", done.stderr)
 
@@ -309,10 +317,26 @@ class TestFixingByHand(unittest.TestCase):
     def test_the_export_tells_you_to_run_it_between_compiling_and_the_disk(self):
         steps = ed.manual_build_steps(Path("/tmp/my games/castle"), "castle")
         kinds = [step.split()[0] for step in steps]
-        self.assertEqual(kinds, ["cd", "script_compiler", "python3", "make_d64.sh", "x64sc"])
+        self.assertEqual(kinds, ["cd", "script_compiler", "python3", "c1541", "c1541",
+                                 "c1541", "c1541", "for", "x64sc"])
         self.assertIn("--fix-cartridge advcartridge", steps[2])
         self.assertIn("adventure_editor_v7.py", steps[2])
         self.assertEqual(steps[0], "cd '/tmp/my games/castle'")     # a folder with a space
+
+    def test_the_hand_built_disk_is_laid_out_like_the_editors(self):
+        steps = ed.manual_build_steps(Path("/tmp/x"), "the_haunted_castle_of_doom")
+        label = "the_haunted_cast"                                  # 16 characters, as disk_label
+        self.assertEqual(label, ed.disk_label({"settings": {"title": "The Haunted Castle of Doom"}}))
+        self.assertEqual(steps[3], 'c1541 -format "%s,%s" d64 the_haunted_castle_of_doom.d64'
+                         % (label, ed.GRAPHICAL_DISK_ID))
+        # the order the editor writes them in: player, font, game, room pictures
+        self.assertTrue(steps[4].endswith("engine/storytllr64.prg " + label), steps[4])
+        self.assertTrue(steps[5].endswith("-write img/font font"))
+        self.assertTrue(steps[6].endswith("-write advcartridge advcartridge"))
+        self.assertIn("img/room*", steps[7])
+        self.assertTrue((REPO / "engine" / "storytllr64.prg").exists())
+        for step in steps:
+            self.assertNotIn("make_d64", step)                      # a script this project never had
 
 
 @unittest.skipUnless(COMPILER.exists(), "needs tools/script_compiler (sh tools/setup_compiler.sh)")

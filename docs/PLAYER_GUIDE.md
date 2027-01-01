@@ -14,6 +14,18 @@ the very same engine, so a game plays identically in both.
   (North/South/East/West). Exit `0` = no exit.
 - Objects live in a start room. `TAKEABLE` objects can be picked up;
   `FIXED` objects (scenery, creatures, gates) cannot.
+- What a player can call an object depends on where the game runs.
+  Take an object with the ID `GREASE` and the name `TIN OF GREASE`:
+  - **Player tab:** the ID or any word of the name (`GREASE`, `TIN`).
+  - **Graphical disk:** the ID, the last word of the name, and every
+    other word of the name that means only this object (`GREASE`, `TIN`).
+    A word two objects share is left out (with a `GREAT LAMP` and a
+    `CAN OF LAMP OIL`, `LAMP` means the lamp), as are joining words
+    (`OF`, `THE`, `AND`) and words with anything but letters in them
+    (`KEEPER'S`).
+  - **Text disk:** the ID only, or its first letters (`GREASE`, `GRE`).
+
+  So make the ID the word players are most likely to type.
 - Players move with `N`/`S`/`E`/`W` (or synonyms you define), pick
   things up with `TAKE`, check `INVENTORY` (`I`), and `EXAMINE` things.
 

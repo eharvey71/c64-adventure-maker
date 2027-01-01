@@ -613,6 +613,10 @@ def slugify(title):
     return s or "game"
 
 
+# Words of an object's name that say nothing about which object is meant.
+NAME_JOINING_WORDS = FILLER_WORDS | {"A", "AN", "AND", "FOR", "FROM", "IN", "OF", "OR"}
+
+
 def obj_ident(oid):
     """StoryTllr object identifier: lowercase, alnum."""
     return "".join(c for c in oid.lower() if c.isalnum() or c == "_") or "obj"
@@ -1043,6 +1047,31 @@ class Converter:
             lines.append(f"{ti}\tmsg:{dont}")
         return lines
 
+    def distinct_name_words(self):
+        """For each object, the words of its name that mean only that object.
+
+        TIN and GREASE both pick out the TIN OF GREASE, so the player may
+        type either. A word is left out when another object could be meant
+        by it (LAMP, with a GREAT LAMP and a CAN OF LAMP OIL in the game),
+        when it only joins the others (OF, THE), or when it is not plain
+        letters. Returns {ident: set of lowercase words}.
+        """
+        def words(od):
+            return {w for w in od.get("name", "").upper().split()
+                    if w.isalpha() and w.isascii() and w not in NAME_JOINING_WORDS}
+
+        idents = {obj_ident(oid): od for oid, od in self.objects.items()}
+        claimed = {}                        # word -> the objects it could mean
+        for ident, od in idents.items():
+            mine = words(od) | {ident.upper()}
+            mine |= {w.upper() for w in self.obj_syns.get(ident, set())}
+            for w in mine:
+                claimed.setdefault(w, set()).add(ident)
+        for ident in self.synth_objects:    # scenery made up from a response
+            claimed.setdefault(ident.upper(), set()).add(ident)
+        return {ident: {w.lower() for w in words(od) if claimed[w] == {ident}}
+                for ident, od in idents.items()}
+
     def emit(self, font_path="..\\shared\\png\\font.png"):
         s = self.settings
         L = []
@@ -1091,6 +1120,7 @@ class Converter:
                     L += self.emit_verb_block(owner, verb, self.groups[(owner, verb)], 1)
 
         # Global objects
+        name_words = self.distinct_name_words()
         for oid, od in self.objects.items():
             ident = obj_ident(oid)
             props = od.get("properties", "").upper()
@@ -1115,6 +1145,7 @@ class Converter:
             if first_name_word:
                 syns.add(first_name_word[-1])       # last word of name (CHALICE)
             syns |= self.obj_syns.get(ident, set())
+            syns |= name_words.get(ident, set())    # and TIN for TIN OF GREASE
             if syns - {ident}:
                 L.append(f"\tsyn:{','.join(sorted(syns))}")
             sr = od.get("start_room", 0)
@@ -2142,14 +2173,28 @@ def fix_cartridge_file(path):
 
 
 def manual_build_steps(proj, slug):
-    """The Terminal commands that turn an exported project into a disk."""
+    """The Terminal commands that turn an exported project into a disk.
+
+    The same disk the editor's own build writes: the player first, under
+    the game's name, then the font, the game and one file per room picture,
+    all with lowercase names. c1541 and x64sc come with VICE.
+    """
     import shlex
-    editor = shlex.quote(str(Path(__file__).resolve()))
+    here = Path(__file__).resolve().parent
+    editor = shlex.quote(str(here / Path(__file__).name))
+    player = shlex.quote(str(here / "engine" / "storytllr64.prg"))
+    label = slug[:16]
+    disk = f"{slug}.d64"
+    write = f"c1541 -attach {disk} -write"
     return [f"cd {shlex.quote(str(proj))}",
             f"script_compiler {slug}.hjt tmp.h advcartridge",
             f"python3 {editor} --fix-cartridge advcartridge",
-            f"make_d64.sh {slug} <path to storytllr64.prg>",
-            f"x64sc bin/{slug}.d64"]
+            f'c1541 -format "{label},{GRAPHICAL_DISK_ID}" d64 {disk}',
+            f"{write} {player} {label}",
+            f"{write} img/font font",
+            f"{write} advcartridge advcartridge",
+            f'for f in img/room*; do {write} "$f" "$(basename "$f")"; done',
+            f"x64sc {disk}"]
 
 
 def graphical_disk(game, proj, player):
@@ -4751,6 +4796,12 @@ if __name__ == "__main__":
             raise SystemExit("Usage: adventure_editor_v7.py --fix-cartridge <advcartridge>")
         try:
             print(fix_cartridge_file(sys.argv[2]))
+        except FileNotFoundError:
+            raise SystemExit(
+                f"There is no file named {sys.argv[2]} here.\n"
+                "This step is only for a disk you build by hand: run it in the folder\n"
+                "that File > Export StoryTllr Project wrote, after script_compiler has\n"
+                "made the file. The editor's own Export & Build C64 Disk does it for you.")
         except OSError as e:
             raise SystemExit(f"Could not fix {sys.argv[2]}: {e}")
         raise SystemExit(0)
