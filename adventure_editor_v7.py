@@ -436,7 +436,10 @@ def room_picture(game, room_id, fallback_crop=0):
 #   40 dim r$(20,4)   30 dim i$(10)    50 dim m$(10,1)
 #   60 dim f$(10)        dim o$(30,4)     dim v$(20,2)   dim rs$(20,3)
 #
+#   66 dim aw$(60),ai(60)   (name words: see text_name_words)
+#
 # The graphical target has no equivalent caps; disk space is its real limit.
+TEXT_NAME_WORD_LIMIT = 60
 BASIC_LIMITS = {
     "rooms":      20,
     "objects":    30,
@@ -1988,6 +1991,62 @@ class CompileError(Exception):
         super().__init__("\n".join(self.errors))
 
 
+# Words the BASIC player acts on itself (lines 5200-5390).
+TEXT_BUILTIN_WORDS = {
+    "QUIT", "Q", "INVENTORY", "I", "LOOK", "L", "SCORE", "HELP",
+    "N", "S", "E", "W", "NORTH", "SOUTH", "EAST", "WEST",
+    "TAKE", "GET", "DROP", "EXAMINE", "USE",
+}
+
+
+def text_name_words(game):
+    """For the text disk: the words of each object's name that mean it too.
+
+    The BASIC player knows an object by its ID. These words let TIN stand
+    for GREASE (the TIN OF GREASE): the player swaps one for the ID before
+    it looks at the command. Returns {object ID: [words]}, objects without
+    any left out, and no more words in all than the player has room for.
+
+    A word is left out when swapping it could change what a command means:
+      - another object's name has it too, or it starts any object's ID
+        (the player already takes an ID's first letters)
+      - a response's command uses it (OPEN DOOR must stay OPEN DOOR)
+      - it is a vocabulary word or one of the player's own commands
+      - it only joins the others (OF, THE), or is not plain letters
+    """
+    objects = game.get("objects", {})
+    ids = [str(oid).upper() for oid in objects]
+    taken = set(TEXT_BUILTIN_WORDS)
+    for resp in game.get("responses", []):
+        taken.update(resp.get("command", "").upper().split())
+    for word, synonyms in game.get("vocabulary", {}).items():
+        taken.add(word.upper())
+        taken.update(s.strip().upper() for s in synonyms)
+
+    def words(od):
+        seen = []
+        for w in od.get("name", "").upper().split():
+            if (w.isalpha() and w.isascii() and w not in NAME_JOINING_WORDS
+                    and w not in seen):
+                seen.append(w)
+        return seen
+
+    named = {}                              # word -> how many objects have it
+    for od in objects.values():
+        for w in words(od):
+            named[w] = named.get(w, 0) + 1
+
+    out, room = {}, TEXT_NAME_WORD_LIMIT
+    for oid in sorted(objects):
+        mine = [w for w in words(objects[oid])
+                if named[w] == 1 and w not in taken
+                and not any(i.startswith(w) for i in ids)][:room]
+        if mine:
+            out[oid] = mine
+            room -= len(mine)
+    return out
+
+
 def generate_adv(game):
     """The game as the BASIC runtime's .adv text (LF line endings)."""
     lines = []
@@ -2014,14 +2073,18 @@ def generate_adv(game):
         lines.append(f"{room_id}:{name}:{desc}:{exits}:")
 
     lines.append("[OBJECTS]")
-    lines.append("# Format: ID:StartRoom:Name:Description:Properties")
+    lines.append("# Format: ID:StartRoom:Name:Description:Properties[:NameWords]")
+    name_words = text_name_words(game)
     for obj_id in sorted(game["objects"].keys()):
         obj = game["objects"][obj_id]
         start_room = obj["start_room"]
         name = obj["name"].upper()
         desc = obj["description"].upper()
         props = obj["properties"].upper()
-        lines.append(f"{obj_id}:{start_room}:{name}:{desc}:{props}")
+        line = f"{obj_id}:{start_room}:{name}:{desc}:{props}"
+        if obj_id in name_words:            # a sixth field, only when needed
+            line += ":" + ",".join(name_words[obj_id])
+        lines.append(line)
 
     lines.append("[VOCABULARY]")
     for word, synonyms in game["vocabulary"].items():

@@ -165,8 +165,20 @@ async function playTheTextDisk(page) {
   await page.click("#c64-screen iframe");
   await type(page, "e\n");
   await shows("BOATHOUSE A DAMP SHED", "typing E walks east there too", ">E");
+  // The BASIC player knows objects by ID (GREASE, KEY, DOOR). The words of
+  // their names that mean one object only work too: the TIN OF GREASE, the
+  // IRON KEY, the OAK DOOR.
+  await type(page, "take tin\n");
+  await shows("TAKEN.", "TAKE TIN takes the tin of grease", ">TAKE TIN");
+  await type(page, "get iron\n");
+  await shows("TAKEN.", "GET IRON takes the iron key", ">GET IRON");
   await type(page, "w\n");
   await shows("ROCKY BEACH WAVES CRASH", "and W walks back west", ">W");
+  await type(page, "n\n");
+  await shows("EXITS:", "north to the lighthouse door", ">N");
+  await type(page, "use iron on oak\n");
+  await shows("THE KEY TURNS WITH A CLUNK", "USE IRON ON OAK is the response to USE KEY DOOR",
+              ">USE IRON ON OAK");
 }
 
 async function addressIsIgnored(page, base) {

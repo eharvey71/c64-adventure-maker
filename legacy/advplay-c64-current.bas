@@ -11,6 +11,7 @@
 50 dim m$(10,1):rem messages: key,text
 60 dim f$(10):rem game flags
 65 dim rs$(20,3):rem responses: cmd,condition,msg,action
+66 dim aw$(60),ai(60):rem name words: word,object number
 70 rem
 80 rem *** game variables ***
 90 gt$="":ga$="":gv$="":rem game title,author,version
@@ -128,7 +129,7 @@
 3000 rem *** parse objects ***
 3009 if l$="" then return
 3010 no=no+1:if no>30 then return
-3020 rem format: id:room:name:desc:flags
+3020 rem format: id:room:name:desc:flags:name words
 3030 p1=1:p2=1:fi=0
 3040 for i=1 to len(l$)
 3050   if mid$(l$,i,1)=dl$ then p2=i:gosub 3100:p1=p2+1:fi=fi+1
@@ -142,8 +143,18 @@
 3140 if fi=2 then rem skip display name
 3150 if fi=3 then o$(no,2)=t$:rem description
 3160 if fi=4 then o$(no,3)=t$:rem flags
+3165 if fi=5 then gosub 3200:rem words that mean it too
 3170 return
 3180 rem
+3200 rem *** name words: each one means this object too ***
+3210 t$=t$+",":zs=1
+3220 for zj=1 to len(t$)
+3230   if mid$(t$,zj,1)<>"," then 3260
+3240   if zj>zs and na<60 then na=na+1:aw$(na)=mid$(t$,zs,zj-zs):ai(na)=no
+3250   zs=zj+1
+3260 next zj
+3270 return
+3280 rem
 3500 rem *** parse vocabulary ***
 3509 if l$="" then return
 3510 nv=nv+1:if nv>20 then return
@@ -214,6 +225,7 @@
 5170 c$=uc$:rem **C$ is now ALL UPPERCASE**
 5175 gosub 7100:rem expand vocabulary synonyms
 5177 gosub 7200:rem drop filler words
+5178 gosub 7300:rem name words to object ids
 5180 rem
 5190 rem check for basic commands
 5200 if c$="quit" or c$="q" then input "really (y or n)";b$
@@ -340,6 +352,28 @@
 7270 next zh
 7275 return
 7280 rem
+7300 rem *** swap an object's name words for its id ***
+7305 rem "take tin" becomes "take grease": every word after the
+7306 rem first that is one object's name word (3200) is swapped,
+7307 rem so the commands and responses below only ever see ids.
+7310 if na=0 then return
+7315 zr$="":zs=1:zm=0:c$=c$+" "
+7320 for zj=1 to len(c$)
+7325   if mid$(c$,zj,1)<>" " then 7340
+7330   zw$=mid$(c$,zs,zj-zs):zs=zj+1
+7335   if zw$<>"" then zm=zm+1:gosub 7360
+7340 next zj
+7345 c$=zr$
+7350 return
+7355 rem
+7360 rem add zw$ to the rebuilt command
+7365 if zm=1 then zr$=zw$:return
+7370 for zi=1 to na
+7375   if aw$(zi)=zw$ then zw$=o$(ai(zi),0):zi=na
+7380 next zi
+7385 zr$=zr$+" "+zw$
+7390 return
+7395 rem
 8000 rem *** show inventory ***
 8010 print:print "you are carrying:"
 8020 if ic=0 then print "nothing":return

@@ -23,7 +23,11 @@ the very same engine, so a game plays identically in both.
     `CAN OF LAMP OIL`, `LAMP` means the lamp), as are joining words
     (`OF`, `THE`, `AND`) and words with anything but letters in them
     (`KEEPER'S`).
-  - **Text disk:** the ID only, or its first letters (`GREASE`, `GRE`).
+  - **Text disk:** the ID or its first letters (`GREASE`, `GRE`), and
+    the other words of the name that mean only this object (`TIN`), by
+    the same rule as the graphical disk. A word is also left out when a
+    response's command or the vocabulary uses it, so those keep working
+    as written. At most 60 such words fit in one game.
 
   So make the ID the word players are most likely to type.
 - Players move with `N`/`S`/`E`/`W` (or synonyms you define), pick
